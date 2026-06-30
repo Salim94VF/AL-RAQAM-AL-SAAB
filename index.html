@@ -1,0 +1,4244 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Al Raqam Al Saab — Vodafone Employee Recognition Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<!-- SheetJS for real Excel/CSV parsing -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --vod-red: #E60000;
+    --vod-red-bright: #FF1A1A;
+    --vod-red-glow: #FF3838;
+    --vod-red-dark: #B30000;
+    --bg-0: #000000;
+    --bg-1: #0A0A0F;
+    --bg-2: #11111A;
+    --bg-3: #1A1A24;
+    --border-0: rgba(255,255,255,0.06);
+    --border-1: rgba(255,255,255,0.1);
+    --border-red: rgba(230,0,0,0.3);
+    --text-0: #FFFFFF;
+    --text-1: #E5E7EB;
+    --text-2: #9CA3AF;
+    --text-3: #6B7280;
+  }
+
+  * { font-family: 'Inter', system-ui, sans-serif; }
+  .font-display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+  .font-ar { font-family: 'Noto Sans Arabic', sans-serif; }
+
+  html, body {
+    background: var(--bg-0);
+    color: var(--text-0);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ============== ANIMATED BACKGROUND LAYER ============== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 0%, rgba(230,0,0,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 60% at 100% 100%, rgba(230,0,0,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,26,26,0.05) 0%, transparent 70%),
+      linear-gradient(180deg, #000000 0%, #0A0A0F 100%);
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(230,0,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(230,0,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+    pointer-events: none;
+  }
+
+  /* ============== FUTURISTIC ELEMENTS ============== */
+  .grid-overlay {
+    background-image:
+      linear-gradient(rgba(230,0,0,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(230,0,0,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .scanlines::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 3px,
+      rgba(255,255,255,0.015) 3px,
+      rgba(255,255,255,0.015) 4px
+    );
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  /* ============== GLOW SYSTEM ============== */
+  .glow-red {
+    box-shadow:
+      0 0 30px rgba(230,0,0,0.4),
+      0 0 80px rgba(230,0,0,0.2),
+      inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .glow-red-strong {
+    box-shadow:
+      0 0 50px rgba(230,0,0,0.6),
+      0 0 120px rgba(230,0,0,0.3),
+      0 0 200px rgba(230,0,0,0.15),
+      inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .glow-text-red {
+    text-shadow:
+      0 0 10px rgba(230,0,0,0.5),
+      0 0 30px rgba(230,0,0,0.3),
+      0 0 60px rgba(230,0,0,0.15);
+  }
+  .glow-white {
+    box-shadow: 0 0 20px rgba(255,255,255,0.15);
+  }
+
+  /* ============== GRADIENTS ============== */
+  .gradient-red {
+    background: linear-gradient(135deg, #FF1A1A 0%, #E60000 50%, #B30000 100%);
+  }
+  .gradient-red-vert {
+    background: linear-gradient(180deg, #FF1A1A 0%, #B30000 100%);
+  }
+  .gradient-dark {
+    background: linear-gradient(180deg, #1a1a24 0%, #0a0a0f 100%);
+  }
+  .gradient-mesh-dark {
+    background:
+      radial-gradient(at 0% 0%, rgba(230,0,0,0.3) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(255,26,26,0.2) 0px, transparent 50%),
+      #0a0a0f;
+  }
+  .gradient-border {
+    position: relative;
+    background: var(--bg-2);
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(230,0,0,0.5), rgba(255,255,255,0.1), rgba(230,0,0,0.5));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ============== TEXT EFFECTS ============== */
+  .text-gradient-red {
+    background: linear-gradient(135deg, #FF3838 0%, #E60000 50%, #B30000 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .text-gradient-white {
+    background: linear-gradient(180deg, #FFFFFF 0%, #9CA3AF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .text-stroke {
+    -webkit-text-stroke: 1.5px rgba(230,0,0,0.6);
+    color: transparent;
+  }
+
+  /* ============== CARDS ============== */
+  .card-dark {
+    background: linear-gradient(180deg, rgba(26,26,36,0.8) 0%, rgba(10,10,15,0.8) 100%);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--border-1);
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-dark::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(230,0,0,0.6), transparent);
+    pointer-events: none;
+  }
+  .card-glass {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+  }
+  .card-neo {
+    background: linear-gradient(135deg, rgba(230,0,0,0.08) 0%, rgba(26,26,36,0.6) 100%);
+    border: 1px solid rgba(230,0,0,0.2);
+    border-radius: 24px;
+    position: relative;
+  }
+  .card-glow {
+    position: relative;
+  }
+  .card-glow::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(230,0,0,0.6), transparent 30%, transparent 70%, rgba(230,0,0,0.4));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ============== ANIMATIONS ============== */
+  .fade-in { animation: fadeIn 0.6s cubic-bezier(0.4,0,0.2,1) both; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .scale-in { animation: scaleIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .slide-in-r { animation: slideInR 0.5s cubic-bezier(0.4,0,0.2,1) both; }
+  @keyframes slideInR {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .pulse-red {
+    animation: pulseRed 2s infinite;
+  }
+  @keyframes pulseRed {
+    0%,100% { box-shadow: 0 0 0 0 rgba(230,0,0,0.6); }
+    50% { box-shadow: 0 0 0 16px rgba(230,0,0,0); }
+  }
+  .floating { animation: floating 6s ease-in-out infinite; }
+  @keyframes floating {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(2deg); }
+  }
+  .floating-slow { animation: floating 9s ease-in-out infinite; }
+  .rotate-slow { animation: rotateSlow 25s linear infinite; }
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .rotate-reverse { animation: rotateSlow 30s linear infinite reverse; }
+  .glitch {
+    animation: glitch 4s infinite;
+  }
+  @keyframes glitch {
+    0%, 98%, 100% { text-shadow: 0 0 10px rgba(230,0,0,0.5); transform: translate(0); }
+    99% { text-shadow: 2px 0 #E60000, -2px 0 #00FFFF; transform: translate(-1px); }
+    99.5% { text-shadow: -2px 0 #E60000, 2px 0 #00FFFF; transform: translate(1px); }
+  }
+  .scan-line {
+    position: relative;
+    overflow: hidden;
+  }
+  .scan-line::before {
+    content: '';
+    position: absolute;
+    top: -100%; left: 0; right: 0;
+    height: 200%;
+    background: linear-gradient(180deg, transparent, rgba(230,0,0,0.15), transparent);
+    animation: scanV 4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes scanV {
+    from { top: -100%; }
+    to { top: 100%; }
+  }
+  .pulse-glow {
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%,100% {
+      box-shadow:
+        0 0 30px rgba(230,0,0,0.4),
+        0 0 80px rgba(230,0,0,0.2);
+    }
+    50% {
+      box-shadow:
+        0 0 60px rgba(230,0,0,0.7),
+        0 0 140px rgba(230,0,0,0.4);
+    }
+  }
+  .winner-glow {
+    animation: winnerGlow 2.5s ease-in-out infinite;
+  }
+  @keyframes winnerGlow {
+    0%,100% {
+      box-shadow:
+        0 0 50px rgba(230,0,0,0.5),
+        0 0 100px rgba(255,215,0,0.3);
+    }
+    50% {
+      box-shadow:
+        0 0 80px rgba(230,0,0,0.8),
+        0 0 150px rgba(255,215,0,0.5);
+    }
+  }
+  .ticker-anim {
+    animation: ticker 30s linear infinite;
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .breathing {
+    animation: breathing 4s ease-in-out infinite;
+  }
+  @keyframes breathing {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .shimmer {
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.05) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  .typing-cursor::after {
+    content: '_';
+    animation: blink 1s infinite;
+    color: var(--vod-red);
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  .scroll-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-shine::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    animation: scrollShine 3s infinite;
+  }
+  @keyframes scrollShine {
+    to { left: 200%; }
+  }
+
+  /* ============== HOVER ============== */
+  .hover-lift {
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .hover-lift:hover {
+    transform: translateY(-6px);
+    border-color: rgba(230,0,0,0.5);
+    box-shadow: 0 30px 60px -20px rgba(230,0,0,0.4);
+  }
+
+  /* ============== BUTTONS ============== */
+  .btn-primary {
+    background: linear-gradient(135deg, #FF1A1A 0%, #E60000 50%, #B30000 100%);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 14px;
+    font-weight: 700;
+    transition: all 0.3s;
+    box-shadow:
+      0 4px 14px rgba(230,0,0,0.45),
+      0 0 30px rgba(230,0,0,0.2),
+      inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.6s;
+  }
+  .btn-primary:hover:not(:disabled)::before { left: 100%; }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow:
+      0 12px 30px rgba(230,0,0,0.6),
+      0 0 60px rgba(230,0,0,0.35),
+      inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .btn-primary:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background: linear-gradient(135deg, #44444a, #2a2a30);
+    box-shadow: none;
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 14px;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover {
+    border-color: rgba(230,0,0,0.6);
+    color: #FF3838;
+    background: rgba(230,0,0,0.08);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(230,0,0,0.2);
+  }
+  .btn-ghost {
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    color: var(--text-1);
+    transition: all 0.3s;
+    background: transparent;
+  }
+  .btn-ghost:hover {
+    background: rgba(230,0,0,0.1);
+    color: #FF3838;
+  }
+
+  /* ============== INPUTS ============== */
+  .input-field {
+    width: 100%;
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    transition: all 0.3s;
+    color: white;
+    font-size: 15px;
+  }
+  .input-field::placeholder { color: #6B7280; }
+  .input-field:focus {
+    outline: none;
+    border-color: var(--vod-red);
+    background: rgba(230,0,0,0.05);
+    box-shadow:
+      0 0 0 4px rgba(230,0,0,0.1),
+      0 0 30px rgba(230,0,0,0.15);
+  }
+  .input-field:disabled {
+    background: rgba(255,255,255,0.02);
+    cursor: not-allowed;
+  }
+  select.input-field {
+    background-color: rgba(20,20,28,0.95);
+    color: white;
+  }
+  select.input-field option {
+    background: #11111A;
+    color: white;
+  }
+  label.field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-2);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ============== NAV ============== */
+  .nav-item {
+    position: relative;
+    transition: all 0.3s;
+    cursor: pointer;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .nav-item:hover {
+    color: #FF3838;
+    background: rgba(230,0,0,0.08);
+  }
+  .nav-item.active {
+    color: #FF3838;
+    background: rgba(230,0,0,0.12);
+  }
+  .nav-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px; height: 2px;
+    background: linear-gradient(90deg, transparent, #FF1A1A, transparent);
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(230,0,0,0.6);
+  }
+
+  /* ============== BADGES & PILLS ============== */
+  .badge-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.04);
+    color: var(--text-1);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer;
+    transition: all 0.25s;
+    margin: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .badge-tag:hover {
+    border-color: rgba(230,0,0,0.6);
+    color: #FF3838;
+    background: rgba(230,0,0,0.06);
+    transform: translateY(-2px);
+  }
+  .badge-tag.selected {
+    background: linear-gradient(135deg, #FF1A1A, #B30000);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(230,0,0,0.5), 0 0 20px rgba(230,0,0,0.3);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .pill-red { background: rgba(230,0,0,0.15); color: #FF3838; border: 1px solid rgba(230,0,0,0.3); }
+  .pill-green { background: rgba(16,185,129,0.15); color: #34D399; border: 1px solid rgba(16,185,129,0.3); }
+  .pill-amber { background: rgba(245,158,11,0.15); color: #FBBF24; border: 1px solid rgba(245,158,11,0.3); }
+  .pill-blue { background: rgba(59,130,246,0.15); color: #60A5FA; border: 1px solid rgba(59,130,246,0.3); }
+  .pill-gray { background: rgba(255,255,255,0.06); color: #9CA3AF; border: 1px solid rgba(255,255,255,0.1); }
+
+  /* ============== PROGRESS ============== */
+  .progress-bar {
+    height: 10px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #B30000, #FF1A1A, #E60000);
+    border-radius: 999px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(230,0,0,0.6);
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: progressShine 2s infinite;
+  }
+  @keyframes progressShine {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* ============== RANK PODIUMS ============== */
+  .rank-1 {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    box-shadow: 0 0 40px rgba(255,215,0,0.5);
+  }
+  .rank-2 {
+    background: linear-gradient(135deg, #E5E7EB, #9CA3AF);
+    box-shadow: 0 0 30px rgba(229,231,235,0.3);
+  }
+  .rank-3 {
+    background: linear-gradient(135deg, #CD7F32, #8B4513);
+    box-shadow: 0 0 30px rgba(205,127,50,0.4);
+  }
+
+  /* ============== AVATAR ============== */
+  .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 800;
+    background: linear-gradient(135deg, #FF1A1A, #B30000);
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.1);
+    box-shadow: 0 4px 12px rgba(230,0,0,0.4);
+  }
+
+  /* ============== SCROLLBAR ============== */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #0A0A0F; }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #FF1A1A, #B30000);
+    border-radius: 5px;
+    border: 2px solid #0A0A0F;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #FF3838; }
+  ::selection { background: rgba(230,0,0,0.4); color: white; }
+
+  /* ============== MODAL ============== */
+  .modal-overlay {
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  /* ============== STAT NUMBERS ============== */
+  .stat-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  /* ============== ARABIC LOGO — CREATIVE TYPOGRAPHY ============== */
+  .ar-logo {
+    font-family: 'Noto Sans Arabic', sans-serif;
+    font-weight: 900;
+    color: #FF1A1A;
+    line-height: 0.85;
+    direction: rtl;
+    letter-spacing: -0.02em;
+    text-shadow:
+      0 0 30px rgba(230,0,0,0.7),
+      0 0 60px rgba(230,0,0,0.4),
+      0 2px 0 rgba(0,0,0,0.5);
+  }
+  /* Hero brand title — clear, legible, subtle glow */
+  .ar-mega {
+    font-family: 'Noto Sans Arabic', sans-serif;
+    font-weight: 900;
+    line-height: 1.1;
+    direction: rtl;
+    letter-spacing: 0;
+    color: #FF1A1A;
+    text-shadow: 0 2px 12px rgba(230,0,0,0.4);
+    position: relative;
+  }
+
+  /* Outlined / ghosted variant — disabled by default for cleaner look */
+  .ar-ghost {
+    display: none;
+  }
+  /* Glow pulse — minimal, doesn’t distract from legibility */
+  .ar-glow-pulse {
+    animation: arGlowPulse 4s ease-in-out infinite;
+  }
+  @keyframes arGlowPulse {
+    0%, 100% { text-shadow: 0 2px 12px rgba(230,0,0,0.4); }
+    50%      { text-shadow: 0 2px 20px rgba(230,0,0,0.7); }
+  }
+
+  /* ============== TABLES ============== */
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .data-table thead th {
+    background: rgba(230,0,0,0.04);
+    text-align: left;
+    padding: 14px 20px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-2);
+    border-bottom: 1px solid rgba(230,0,0,0.15);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .data-table tbody td {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 14px;
+    color: var(--text-1);
+  }
+  .data-table tbody tr {
+    transition: all 0.2s;
+  }
+  .data-table tbody tr:hover {
+    background: rgba(230,0,0,0.05);
+  }
+
+  /* ============== TOAST ============== */
+  .toast-base {
+    padding: 14px 18px;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(230,0,0,0.3);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 300px;
+    font-weight: 600;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(20,20,28,0.95);
+    color: white;
+  }
+  .toast-base.toast-success { border-color: rgba(16,185,129,0.4); }
+  .toast-base.toast-error { border-color: rgba(230,0,0,0.5); }
+  .toast-base.toast-warning { border-color: rgba(245,158,11,0.4); }
+
+  /* ============== TABS ============== */
+  .tab-pill {
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+    transition: all 0.3s;
+    cursor: pointer;
+    background: rgba(255,255,255,0.04);
+    color: var(--text-2);
+    border: 1px solid rgba(255,255,255,0.08);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tab-pill:hover {
+    border-color: rgba(230,0,0,0.5);
+    color: #FF3838;
+    background: rgba(230,0,0,0.06);
+  }
+  .tab-pill.active {
+    background: linear-gradient(135deg, #FF1A1A, #B30000);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 6px 18px rgba(230,0,0,0.5), 0 0 30px rgba(230,0,0,0.3);
+  }
+
+  /* ============== ORBITAL RING ============== */
+  .orbital-ring {
+    position: absolute;
+    border: 1px solid rgba(230,0,0,0.2);
+    border-radius: 50%;
+    box-shadow:
+      0 0 60px rgba(230,0,0,0.15),
+      inset 0 0 60px rgba(230,0,0,0.05);
+  }
+  .orbital-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: #FF1A1A;
+    border-radius: 50%;
+    box-shadow: 0 0 15px rgba(230,0,0,0.8);
+  }
+
+  /* ============== SECTION DIVIDER ============== */
+  .section-divider {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .section-divider::before {
+    content: '';
+    width: 32px;
+    height: 2px;
+    background: linear-gradient(90deg, #FF1A1A, transparent);
+    border-radius: 2px;
+    box-shadow: 0 0 10px rgba(230,0,0,0.5);
+  }
+
+  /* ============== NO SCROLLBAR ============== */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ============== HUD ELEMENT ============== */
+  .hud-corner {
+    position: relative;
+  }
+  .hud-corner::before,
+  .hud-corner::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-color: rgba(230,0,0,0.6);
+  }
+  .hud-corner::before {
+    top: -1px; left: -1px;
+    border-top: 2px solid;
+    border-left: 2px solid;
+  }
+  .hud-corner::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 2px solid;
+    border-right: 2px solid;
+  }
+
+  /* ============== ARABIC LOGO IMAGE — EXTREME glow for hero ============== */
+  .ar-logo-img {
+    filter: drop-shadow(0 0 20px rgba(230,0,0,0.6)) drop-shadow(0 0 40px rgba(230,0,0,0.3));
+  }
+  .ar-logo-img-mega {
+    filter:
+      drop-shadow(0 0 40px rgba(255,26,26,0.9))
+      drop-shadow(0 0 80px rgba(230,0,0,0.6))
+      drop-shadow(0 0 160px rgba(230,0,0,0.4));
+    animation: arImgGlow 4s ease-in-out infinite;
+  }
+  @keyframes arImgGlow {
+    0%, 100% {
+      filter:
+        drop-shadow(0 0 40px rgba(255,26,26,0.9))
+        drop-shadow(0 0 80px rgba(230,0,0,0.6))
+        drop-shadow(0 0 160px rgba(230,0,0,0.4));
+      transform: scale(1);
+    }
+    50% {
+      filter:
+        drop-shadow(0 0 60px rgba(255,26,26,1))
+        drop-shadow(0 0 120px rgba(230,0,0,0.8))
+        drop-shadow(0 0 240px rgba(230,0,0,0.5));
+      transform: scale(1.04);
+    }
+  }
+
+  /* ============== STARFIELD ============== */
+  .stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, white, transparent),
+      radial-gradient(1px 1px at 60px 70px, rgba(255,255,255,0.6), transparent),
+      radial-gradient(1px 1px at 100px 100px, white, transparent),
+      radial-gradient(2px 2px at 200px 50px, rgba(230,0,0,0.6), transparent),
+      radial-gradient(1px 1px at 250px 200px, white, transparent),
+      radial-gradient(1px 1px at 300px 150px, rgba(255,255,255,0.7), transparent);
+    background-repeat: repeat;
+    background-size: 350px 250px;
+    opacity: 0.4;
+  }
+
+  /* ============== POLISH UTILITIES ============== */
+
+  /* Circular vote counter (SVG ring) */
+  .vote-ring {
+    position: relative;
+    width: 140px; height: 140px;
+  }
+  .vote-ring svg { transform: rotate(-90deg); }
+  .vote-ring__track { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+  .vote-ring__fill {
+    fill: none; stroke-width: 10; stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1), stroke 0.3s;
+    filter: drop-shadow(0 0 12px rgba(230,0,0,0.6));
+  }
+  .vote-ring__center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  /* Step indicator dots */
+  .step-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(255,255,255,0.06);
+    color: #6B7280;
+    border: 2px solid rgba(255,255,255,0.08);
+    transition: all 0.3s;
+  }
+  .step-dot.active {
+    background: linear-gradient(135deg, #E60000, #B30000);
+    color: white; border-color: transparent;
+    box-shadow: 0 0 20px rgba(230,0,0,0.5);
+    transform: scale(1.1);
+  }
+  .step-dot.done {
+    background: rgba(16,185,129,0.15);
+    color: #34D399; border-color: rgba(16,185,129,0.4);
+  }
+  .step-connector {
+    height: 2px; flex: 1; margin: 0 8px;
+    background: rgba(255,255,255,0.08);
+    transition: all 0.3s;
+  }
+  .step-connector.active { background: linear-gradient(90deg, #E60000, rgba(230,0,0,0.2)); }
+
+  /* Sticky submit bar at bottom of dashboard */
+  .sticky-action-bar {
+    position: sticky;
+    bottom: 16px;
+    z-index: 30;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(230,0,0,0.25);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: 0 12px 40px -8px rgba(0,0,0,0.6), 0 0 40px -10px rgba(230,0,0,0.3);
+  }
+
+  /* Mobile menu */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0,0,0,0.95);
+    backdrop-filter: blur(24px);
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    overflow-y: auto;
+  }
+  .mobile-menu.open { transform: translateX(0); }
+  .mobile-menu__item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 18px 24px;
+    color: white;
+    font-size: 18px; font-weight: 700;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.2s;
+  }
+  .mobile-menu__item:hover, .mobile-menu__item.active {
+    background: rgba(230,0,0,0.1);
+    color: #FF1A1A;
+    padding-left: 32px;
+  }
+
+  /* Password strength meter */
+  .pw-strength {
+    display: flex; gap: 4px;
+    margin-top: 8px;
+  }
+  .pw-strength__bar {
+    flex: 1; height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    transition: background 0.3s;
+  }
+  .pw-strength__bar.weak    { background: #EF4444; }
+  .pw-strength__bar.medium  { background: #F59E0B; }
+  .pw-strength__bar.strong  { background: #10B981; }
+  .pw-strength__label {
+    font-size: 11px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 6px;
+  }
+
+  /* Quick-pick chips for team locations */
+  .chip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .chip-grid .badge-tag {
+    margin: 0;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* Empty-state */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    border: 2px dashed rgba(255,255,255,0.08);
+    border-radius: 24px;
+    background: rgba(255,255,255,0.02);
+  }
+
+  /* ============== FLUID-RESPONSIVE TYPOGRAPHY (small, clean, clear) ============== */
+  /* The Arabic title is a brand element — readable and elegant, not huge. */
+  .ar-mega-fluid {
+    font-size: clamp(1.75rem, 5vw, 3.5rem) !important;
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+  .ar-ghost-fluid {
+    font-size: clamp(1.75rem, 5vw, 3.5rem) !important;
+    line-height: 1.1;
+  }
+
+  @media (max-width: 768px) {
+    .stat-number { letter-spacing: -0.04em; }
+    .input-field { padding: 12px 14px; font-size: 16px; /* prevent iOS zoom */ }
+    .btn-primary, .btn-secondary { padding: 12px 20px; font-size: 14px; }
+    .badge-tag { padding: 6px 12px; font-size: 12px; }
+    .data-table thead { display: none; }
+    .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+    .data-table tr {
+      background: rgba(255,255,255,0.02);
+      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .data-table td { border-bottom: none !important; padding: 6px 8px !important; }
+    .data-table td:first-child { font-weight: 700; padding-top: 8px !important; }
+    .hud-corner::before, .hud-corner::after { display: none; }
+    .vote-ring { width: 100px; height: 100px; }
+    h1, h2, h3 { word-wrap: break-word; overflow-wrap: break-word; }
+  }
+
+  @media (max-width: 640px) {
+    .floating, .pulse-glow, .rotate-slow, .rotate-reverse { animation: none !important; }
+    .blob { display: none; }
+  }
+
+  /* Prevent ALL horizontal scroll — the strongest guarantee */
+  html, body { max-width: 100vw; overflow-x: hidden; }
+
+  /* Safe area for mobile sticky bar */
+  @supports (padding: max(0px)) {
+    .sticky-action-bar {
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+    }
+  }
+
+  /* Improved focus rings for accessibility */
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid #FF1A1A;
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* Smooth scrolling */
+  html { scroll-behavior: smooth; }
+
+</style>
+</head>
+<body>
+
+<!-- Animated background blobs -->
+<div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+  <div class="absolute top-[10%] left-[5%] w-96 h-96 rounded-full opacity-30 floating-slow" style="background: radial-gradient(circle, #E60000, transparent 70%); filter: blur(80px);"></div>
+  <div class="absolute top-[60%] right-[5%] w-[500px] h-[500px] rounded-full opacity-20 floating" style="background: radial-gradient(circle, #FF1A1A, transparent 70%); filter: blur(100px);"></div>
+  <div class="absolute bottom-[20%] left-[40%] w-72 h-72 rounded-full opacity-25 floating-slow" style="background: radial-gradient(circle, #B30000, transparent 70%); filter: blur(70px); animation-delay: 2s;"></div>
+</div>
+
+<!-- App Root -->
+<div id="app"></div>
+<!-- Modal Root -->
+<div id="modal-root"></div>
+<!-- Toast Root -->
+<div id="toast-root" class="fixed top-6 right-6 z-50 space-y-3"></div>
+
+<script>
+/* ============================================================
+   ASSETS — Official Vodafone Speechmark (embedded SVG = bulletproof)
+   + Al Raqam Al Saab logo
+   ============================================================ */
+// Official Vodafone Speechmark logo — user-supplied + inline SVG fallback.
+// We try the user's URL first; if it fails to load, the inline SVG kicks in
+// via <img onerror>. This guarantees the logo always renders.
+const VODAFONE_LOGO_URL = 'https://www.genspark.ai/api/files/s/nyGMw4sk';
+const VODAFONE_LOGO_FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Vodafone"><circle cx="100" cy="100" r="100" fill="#E60000"/><path fill="#FFFFFF" d="M119.6 153.4c-21.4.1-43.6-18.1-43.7-47.7-.1-19.5 10.5-38.4 24-49.6 13.2-11 31.5-17.7 47.8-17.9 2.1 0 4.3.2 5.6.6-28.4 5.9-46.7 30.4-46.6 58.2 0 .9.1 1.8.2 2.3 23.5 5.7 34.2 19.9 34.3 39.6 0 9.9-4 20.7-21.6 20.7.1-2.6 0-4-.1-6.2z"/></svg>`
+);
+const ARABIC_LOGO_URL = 'https://www.genspark.ai/api/files/s/5HIUgGGc';
+
+/* ============================================================
+   TEAM/LOCATION LISTS
+   ============================================================ */
+const RETAIL_LOCATIONS = [
+  'MCT_Airport','vodafonehub','Muscat_CC_Outlet','Avenue_Mall','Mabila_Outlet',
+  'Qurayyat_Outlet','eS-MCT-S','eS-MCT-E','Automobile_outlet','SQU',
+  'Vodafone HQ','Sohar_CC_Outlet','Ibri_Outlet','Barka_Outlet','eS-Batina',
+  'Swuaiq_outlet','Buraimi_outlet','VF_Musannah','Shinas_Outlet','Khaboura_outlet',
+  'Jalan_Outlet','Nizwa_outlet','Sur_CC_Outlet','Sinaw_Outlet','IBRA_OUTLET',
+  'Bahla_outlet','SLL_OUTLET','SLL_Airport','eS-SLL'
+];
+const CC_TEAMS = ['Social Media','WhatsApp','Digital Support','Enterprise','Telesales','Voice'];
+
+/* ============================================================
+   STATE — CLOUD-SYNCED via JSONBlob
+   ============================================================
+   • SHARED DATA (approved emails, users, nominations, quarter, winner, lock)
+     lives in the cloud bin — every browser sees the same data.
+   • SESSION DATA (currentUser, currentAdmin) is per-browser localStorage —
+     so each user stays "logged in" only on their own device.
+   • Auto-sync every 8 seconds while the portal is open.
+   ============================================================ */
+
+// === CLOUD CONFIG ===
+const CLOUD_BIN_ID  = '019f17a9-415d-73fb-aeeb-09e68cc8b7be';
+const CLOUD_API_URL = 'https://jsonblob.com/api/jsonBlob/' + CLOUD_BIN_ID;
+const SESSION_KEY   = 'vodafone_raqam_saab_session_v6';
+const SYNC_INTERVAL_MS = 8000;     // poll every 8s for live updates
+
+// Track sync status for UI indicator
+let syncStatus = { online: false, lastSync: null, syncing: false, error: null };
+
+const defaultData = {
+  approvedEmails: [],     // Admin imports the real Vodafone Oman list
+  users: [],              // Users self-register once their email is approved
+  nominations: [],        // Peer nominations
+  activityLog: [],
+  currentQuarter: 'Q2 2026',
+  quarters: ['Q1 2026','Q2 2026','Q3 2026','Q4 2026'],
+  leaderboardLocked: false,
+  publishedWinner: null,
+  updatedAt: null,
+  currentUser: null,      // session-only — never sent to cloud
+  currentAdmin: null,     // session-only — never sent to cloud
+};
+
+// === SESSION (local, per-browser) ===
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e){}
+  return { currentUser: null, currentAdmin: null };
+}
+function saveSession() {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      currentUser: state.currentUser,
+      currentAdmin: state.currentAdmin,
+    }));
+  } catch(e){}
+}
+
+// === STATE bootstrap ===
+let state = { ...JSON.parse(JSON.stringify(defaultData)), ...loadSession() };
+
+// === CLOUD SYNC FUNCTIONS ===
+async function cloudPull() {
+  try {
+    syncStatus.syncing = true;
+    updateSyncIndicator();
+    const res = await fetch(CLOUD_API_URL, { method: 'GET', cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const remote = await res.json();
+    // Keep session locally, replace shared keys from cloud
+    const sessionKeep = { currentUser: state.currentUser, currentAdmin: state.currentAdmin };
+    state = { ...JSON.parse(JSON.stringify(defaultData)), ...remote, ...sessionKeep };
+    syncStatus.online = true;
+    syncStatus.lastSync = new Date();
+    syncStatus.error = null;
+    syncStatus.syncing = false;
+    updateSyncIndicator();
+    return true;
+  } catch(e) {
+    syncStatus.online = false;
+    syncStatus.error = e.message;
+    syncStatus.syncing = false;
+    updateSyncIndicator();
+    return false;
+  }
+}
+
+async function cloudPush() {
+  try {
+    syncStatus.syncing = true;
+    updateSyncIndicator();
+    // Don’t send local-session keys to the cloud
+    const { currentUser, currentAdmin, ...sharedState } = state;
+    sharedState.updatedAt = new Date().toISOString();
+    const res = await fetch(CLOUD_API_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(sharedState),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    syncStatus.online = true;
+    syncStatus.lastSync = new Date();
+    syncStatus.error = null;
+    syncStatus.syncing = false;
+    updateSyncIndicator();
+    return true;
+  } catch(e) {
+    syncStatus.online = false;
+    syncStatus.error = e.message;
+    syncStatus.syncing = false;
+    updateSyncIndicator();
+    return false;
+  }
+}
+
+// Debounced push: avoid flooding the cloud on rapid changes
+let pushTimer = null;
+function saveState() {
+  // Always save session locally
+  saveSession();
+  // Debounce cloud push to 400ms
+  if (pushTimer) clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { cloudPush(); }, 400);
+}
+
+// Live polling: pull cloud changes every SYNC_INTERVAL_MS
+let pollTimer = null;
+function startCloudPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    if (document.hidden) return; // don’t waste API on hidden tabs
+    const before = JSON.stringify({
+      a: state.approvedEmails.length,
+      u: state.users.length,
+      n: state.nominations.length,
+      l: state.leaderboardLocked,
+      w: state.publishedWinner ? state.publishedWinner.email : null,
+      q: state.currentQuarter,
+      ts: state.updatedAt,
+    });
+    await cloudPull();
+    const after = JSON.stringify({
+      a: state.approvedEmails.length,
+      u: state.users.length,
+      n: state.nominations.length,
+      l: state.leaderboardLocked,
+      w: state.publishedWinner ? state.publishedWinner.email : null,
+      q: state.currentQuarter,
+      ts: state.updatedAt,
+    });
+    // Re-render only if shared data changed (avoid flicker on stable polls)
+    if (before !== after) render();
+  }, SYNC_INTERVAL_MS);
+}
+
+function updateSyncIndicator() {
+  const el = document.getElementById('syncIndicator');
+  if (!el) return;
+  const { online, syncing, lastSync, error } = syncStatus;
+  let dotColor, label, title;
+  if (syncing) { dotColor = '#F59E0B'; label = 'SYNCING'; title = 'Syncing with cloud...'; }
+  else if (online) {
+    dotColor = '#10B981'; label = 'SYNCED';
+    title = lastSync ? 'Last synced: ' + lastSync.toLocaleTimeString() : 'Online';
+  } else {
+    dotColor = '#EF4444'; label = 'OFFLINE';
+    title = error ? 'Sync error: ' + error : 'Offline — changes saved locally';
+  }
+  el.innerHTML = `
+    <span class="w-1.5 h-1.5 rounded-full" style="background:${dotColor};box-shadow:0 0 8px ${dotColor};"></span>
+    <span>${label}</span>
+  `;
+  el.title = title;
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+let currentView = 'landing';
+function navigate(view) {
+  currentView = view;
+  // close mobile menu if open
+  const m = document.getElementById('mobileMenu');
+  if (m && m.classList.contains('open')) m.classList.remove('open');
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function toast(message, type='success') {
+  const root = document.getElementById('toast-root');
+  const icons = { success:'✓', error:'✕', info:'ⓘ', warning:'⚠' };
+  const colorClass = { success:'toast-success', error:'toast-error', info:'', warning:'toast-warning' };
+  const iconColor = { success:'text-emerald-400', error:'text-red-400', info:'text-blue-400', warning:'text-amber-400' };
+  const el = document.createElement('div');
+  el.className = `toast-base ${colorClass[type]} slide-in-r`;
+  el.innerHTML = `<span class="text-xl font-black ${iconColor[type]}">${icons[type]}</span><span class="text-sm">${message}</span>`;
+  root.appendChild(el);
+  setTimeout(()=>{
+    el.style.transition='all 0.4s';
+    el.style.opacity='0';
+    el.style.transform='translateX(30px)';
+    setTimeout(()=>el.remove(), 400);
+  }, 3500);
+}
+
+function modal(html, onClose) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `
+    <div class="fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4 fade-in" id="modal-bg">
+      <div class="card-dark hud-corner max-w-2xl w-full max-h-[92vh] overflow-y-auto scale-in" onclick="event.stopPropagation()">
+        ${html}
+      </div>
+    </div>`;
+  document.getElementById('modal-bg').onclick = () => { root.innerHTML=''; if(onClose) onClose(); };
+}
+function closeModal(){ document.getElementById('modal-root').innerHTML=''; }
+
+function getInitials(name) {
+  if (!name) return '?';
+  const parts = name.trim().split(' ');
+  return (parts[0][0] + (parts[1]?.[0]||'')).toUpperCase();
+}
+function colorFromString(str) {
+  const colors = ['#E60000','#FF1A1A','#B30000','#FF3838','#dc2626','#991b1b','#7c2d12','#9f1239','#831843'];
+  let hash = 0;
+  for (let i=0; i<str.length; i++) hash = str.charCodeAt(i) + ((hash<<5) - hash);
+  return colors[Math.abs(hash) % colors.length];
+}
+function validateEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+function validateMobile(m) { return /^[+]?[0-9\s-]{8,15}$/.test(m); }
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-GB', { year:'numeric', month:'short', day:'numeric' });
+}
+function formatDateTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString('en-GB', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+function Header() {
+  const u = state.currentUser;
+  const a = state.currentAdmin;
+  const navItems = [
+    {view:'leaderboard', label:'Leaderboard', icon:'🏆', show:true},
+    {view:'winner',      label:'Winner',      icon:'👑', show:true},
+    {view:'dashboard',   label:'Nominate',    icon:'⚡', show:!!u},
+    {view:'myActivity',  label:'Activity',    icon:'📋', show:!!u},
+    {view:'admin',       label:'Admin',       icon:'⚙️', show:!!a},
+  ].filter(i=>i.show);
+
+  return `
+    <header class="sticky top-0 z-40 backdrop-blur-2xl border-b border-white/5" style="background:rgba(0,0,0,0.7)">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 sm:h-20">
+          <!-- Brand -->
+          <div class="flex items-center gap-3 sm:gap-4 cursor-pointer group min-w-0" onclick="navigate('landing')">
+            <div class="relative flex-shrink-0">
+              <div class="absolute inset-0 rounded-2xl bg-red-600 blur-xl opacity-40 group-hover:opacity-70 transition"></div>
+              <img src="${VODAFONE_LOGO_URL}" alt="Vodafone" class="relative w-10 h-10 sm:w-12 sm:h-12 object-contain group-hover:scale-110 transition-transform" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+            </div>
+            <div class="hidden sm:block border-l border-white/10 pl-4 min-w-0">
+              <div class="ar-logo text-xl truncate" style="line-height:1">الرقم الصعب</div>
+              <div class="text-[10px] font-bold text-gray-400 tracking-[0.2em] uppercase mt-1 font-mono">AL RAQAM AL SAAB</div>
+            </div>
+          </div>
+
+          <!-- Desktop Nav -->
+          <nav class="hidden md:flex items-center gap-1">
+            ${navItems.map(i=>`
+              <button onclick="navigate('${i.view}')" class="nav-item ${currentView===i.view?'active':''}">
+                <span class="inline-flex items-center gap-1.5">${i.icon} ${i.label}</span>
+              </button>
+            `).join('')}
+          </nav>
+
+          <!-- Right side -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            ${u ? `
+              <div class="hidden lg:flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-sm font-bold text-white truncate max-w-[180px]">${u.fullName}</div>
+                  <div class="text-xs text-gray-400 font-mono">${u.role}</div>
+                </div>
+                <div class="avatar" style="background:linear-gradient(135deg, ${colorFromString(u.fullName)}, #B30000)">${getInitials(u.fullName)}</div>
+              </div>
+              <button onclick="logout()" class="btn-ghost text-sm hidden md:inline-flex">Logout</button>
+            ` : a ? `
+              <div class="hidden lg:flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-sm font-bold text-white">Administrator</div>
+                  <div class="text-xs text-gray-400 font-mono">${a.email}</div>
+                </div>
+                <div class="avatar gradient-red glow-red">A</div>
+              </div>
+              <button onclick="logout()" class="btn-ghost text-sm hidden md:inline-flex">Logout</button>
+            ` : `
+              <button onclick="navigate('login')" class="btn-ghost text-sm hidden md:inline-flex">Login</button>
+              <button onclick="navigate('signup')" class="btn-primary text-sm py-2 px-4 sm:py-2.5 sm:px-5 hidden sm:inline-flex">Get Started</button>
+            `}
+            <!-- Mobile hamburger -->
+            <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl hover:bg-white/10 transition" aria-label="Menu">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="text-white">
+                <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile menu overlay -->
+    <div id="mobileMenu" class="mobile-menu">
+      <div class="flex items-center justify-between p-5 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <img src="${VODAFONE_LOGO_URL}" alt="" class="w-10 h-10" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+          <div class="ar-logo text-lg">الرقم الصعب</div>
+        </div>
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-xl hover:bg-white/10 transition" aria-label="Close">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      ${(u || a) ? `
+        <div class="p-5 border-b border-white/10 flex items-center gap-3">
+          <div class="avatar w-12 h-12" style="background:linear-gradient(135deg, ${colorFromString((u||a).fullName||'Admin')}, #B30000)">${u?getInitials(u.fullName):'A'}</div>
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">${u?u.fullName:'Administrator'}</div>
+            <div class="text-xs text-gray-400 truncate">${(u||a).email}</div>
+          </div>
+        </div>
+      ` : ''}
+      <nav class="py-2">
+        ${navItems.map(i=>`
+          <a onclick="navigate('${i.view}'); toggleMobileMenu();" class="mobile-menu__item ${currentView===i.view?'active':''}">
+            <span class="text-2xl">${i.icon}</span>
+            <span>${i.label}</span>
+          </a>
+        `).join('')}
+      </nav>
+      <div class="p-5 space-y-3">
+        ${(u || a) ? `
+          <button onclick="logout(); toggleMobileMenu();" class="btn-secondary w-full">Logout</button>
+        ` : `
+          <button onclick="navigate('signup'); toggleMobileMenu();" class="btn-primary w-full">Get Started</button>
+          <button onclick="navigate('login'); toggleMobileMenu();" class="btn-secondary w-full">Login</button>
+          <button onclick="navigate('adminLogin'); toggleMobileMenu();" class="text-xs text-gray-500 hover:text-red-400 w-full py-2 font-mono">⚙️ Admin Login</button>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function toggleMobileMenu() {
+  const m = document.getElementById('mobileMenu');
+  if (m) m.classList.toggle('open');
+}
+
+function logout() {
+  state.currentUser = null;
+  state.currentAdmin = null;
+  saveState();
+  toast('Signed out','info');
+  navigate('landing');
+}
+
+/* ============================================================
+   VIEW: LANDING
+   ============================================================ */
+function ViewLanding() {
+  const totalApproved = state.approvedEmails.length;
+  const totalRegistered = state.users.length;
+  const totalNoms = state.nominations.length;
+  const participation = totalRegistered ? Math.round((new Set(state.nominations.map(n=>n.nominatorEmail)).size / totalRegistered)*100) : 0;
+  const topNoms = computeLeaderboard().slice(0, 5);
+
+  return `
+    ${Header()}
+    <main class="relative overflow-hidden">
+
+      <!-- ============ HERO ============ -->
+      <section class="relative grid-overlay min-h-[90vh] flex items-center overflow-hidden">
+        <div class="stars"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative w-full">
+          <div class="grid lg:grid-cols-12 gap-10 items-center">
+            <!-- Left: text -->
+            <div class="lg:col-span-7 fade-in relative z-10">
+              <!-- Status line -->
+              <div class="flex items-center gap-3 mb-8">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-red-500/30 bg-red-500/10 backdrop-blur">
+                  <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                  </span>
+                  <span class="text-[10px] font-mono font-bold text-red-300 tracking-[0.2em] uppercase">SYSTEM ONLINE</span>
+                </div>
+                <div class="text-[10px] font-mono text-gray-500 tracking-wider">// ${state.currentQuarter} • VODAFONE OMAN</div>
+              </div>
+
+              <!-- Title — English headline + MEGA Arabic logo as TITLE -->
+              <div class="mb-1">
+                <span class="font-display font-black text-2xl md:text-3xl text-white block uppercase tracking-tight">Who will be</span>
+              </div>
+
+              <!-- MEGA ARABIC LOGO — fluid sizing prevents any cropping -->
+              <div class="relative my-3 w-full" dir="rtl">
+                <!-- Ghosted echo layer -->
+                <div class="ar-ghost ar-ghost-fluid absolute top-0 right-0 opacity-40 select-none pointer-events-none whitespace-nowrap" aria-hidden="true" style="transform:translate(-5px, 5px);">الرقم الصعب</div>
+                <!-- Main animated gradient layer -->
+                <h1 class="ar-mega ar-mega-fluid ar-glow-pulse relative whitespace-nowrap">الرقم الصعب</h1>
+              </div>
+
+              <!-- Tagline strip -->
+              <div class="flex items-center gap-3 mb-5 mt-4">
+                <div class="h-px w-12 bg-gradient-to-r from-red-600 to-transparent"></div>
+                <span class="text-[10px] font-mono text-red-400 tracking-[0.35em] uppercase whitespace-nowrap">The Unmatched · Q-Quarter</span>
+                <div class="h-px w-12 bg-gradient-to-l from-red-600 to-transparent"></div>
+              </div>
+
+              <h2 class="font-display font-black text-2xl md:text-3xl text-white/70 mb-5">
+                of <span class="text-stroke" style="display:inline-block;padding:0 2px;">this quarter.</span>
+              </h2>
+
+              <p class="text-base text-gray-300 mb-8 max-w-xl leading-relaxed">
+                Vodafone Oman's flagship peer-recognition platform. Nominate the colleagues who made the biggest impact — and crown the quarter's <strong class="text-red-400">unmatched</strong> employee.
+              </p>
+
+              <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="navigate('signup')" class="btn-primary text-base scroll-shine">
+                  <span class="inline-flex items-center gap-2">
+                    <span>Start Nominating</span>
+                    <span class="text-xl">→</span>
+                  </span>
+                </button>
+                <button onclick="navigate('leaderboard')" class="btn-secondary text-base">
+                  <span class="inline-flex items-center gap-2">🏆 Live Leaderboard</span>
+                </button>
+              </div>
+
+              <!-- HUD Stats — 2 cols on mobile, 4 cols on larger screens -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-12 pt-8 border-t border-white/10">
+                ${[
+                  {label:'ELIGIBLE', value:totalApproved},
+                  {label:'NOMINATIONS', value:totalNoms},
+                  {label:'PARTICIPATION', value:participation+'%'},
+                  {label:'WINNERS', value:state.quarters.length},
+                ].map(s=>`
+                  <div class="min-w-0">
+                    <div class="text-[9px] font-mono text-gray-500 tracking-[0.15em] uppercase mb-1 truncate">${s.label}</div>
+                    <div class="stat-number text-2xl md:text-3xl text-white truncate">${s.value}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Right: orbital scene with MASSIVE Arabic logo image + live cards -->
+            <div class="lg:col-span-5 relative h-[640px] hidden lg:block fade-in overflow-hidden" style="animation-delay:0.2s">
+              <!-- Orbital rings -->
+              <div class="orbital-ring w-[560px] h-[560px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-slow">
+                <div class="orbital-dot top-0 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+                <div class="orbital-dot bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2"></div>
+              </div>
+              <div class="orbital-ring w-[420px] h-[420px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-reverse" style="border-color: rgba(230,0,0,0.4);">
+                <div class="orbital-dot top-1/2 left-0 -translate-x-1/2 -translate-y-1/2"></div>
+                <div class="orbital-dot top-1/2 right-0 translate-x-1/2 -translate-y-1/2"></div>
+              </div>
+              <div class="orbital-ring w-[300px] h-[300px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-slow" style="animation-duration:15s; border-color: rgba(230,0,0,0.5);"></div>
+
+              <!-- MASSIVE Arabic logo with intense multi-layer glow -->
+              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 floating">
+                <div class="absolute inset-0 rounded-full bg-red-600 blur-3xl opacity-60 pulse-glow"></div>
+                <div class="absolute inset-0 rounded-full bg-red-500 blur-2xl opacity-40"></div>
+                <img src="${ARABIC_LOGO_URL}" alt="الرقم الصعب" class="relative w-full h-full object-contain ar-logo-img-mega"/>
+              </div>
+
+              <!-- Decorative scan-rings -->
+              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-red-500/10 pointer-events-none"></div>
+              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[680px] rounded-full border border-red-500/5 pointer-events-none"></div>
+
+              <!-- Floating Vodafone logo top-right -->
+              <div class="absolute top-8 right-8 w-20 h-20 rotate-slow opacity-50">
+                <img src="${VODAFONE_LOGO_URL}" alt="Vodafone" class="w-full h-full object-contain" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+              </div>
+
+              <!-- Floating top 3 cards — positioned safely inside the column -->
+              ${topNoms.slice(0,3).map((r,i) => `
+                <div class="absolute card-glass p-3 floating glow-red" style="
+                  ${i===0 ? 'top:20px; right:8px; animation-delay:0s;' : ''}
+                  ${i===1 ? 'top:290px; right:0; animation-delay:1.5s;' : ''}
+                  ${i===2 ? 'top:510px; right:16px; animation-delay:3s;' : ''}
+                  width:210px; max-width:calc(100% - 16px); z-index:${10-i}; border:1px solid rgba(230,0,0,0.3);
+                ">
+                  <div class="flex items-center gap-2">
+                    <div class="${i===0?'rank-1':i===1?'rank-2':'rank-3'} w-9 h-9 rounded-lg flex items-center justify-center text-white font-black text-sm">${i+1}</div>
+                    <div class="avatar w-9 h-9 text-xs" style="background:linear-gradient(135deg,${colorFromString(r.fullName)},#B30000)">${getInitials(r.fullName)}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-xs font-bold text-white truncate">${r.fullName}</div>
+                      <div class="text-[9px] text-gray-400 truncate font-mono">${r.team}</div>
+                    </div>
+                    <div class="stat-number text-lg text-gradient-red">${r.count}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom HUD line -->
+        <div class="absolute bottom-0 left-0 right-0 border-t border-red-500/20 bg-black/40 backdrop-blur py-2">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-[10px] font-mono text-gray-500">
+            <span>// LAST_UPDATE: LIVE</span>
+            <span>// PROTOCOL: SECURE</span>
+            <span>// NODE: VODAFONE.OM</span>
+            <span class="typing-cursor text-red-400">READY</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TICKER ============ -->
+      <section class="relative gradient-red py-5 overflow-hidden border-y border-red-500/30">
+        <div class="flex">
+          <div class="ticker-anim flex gap-12 whitespace-nowrap text-white font-black text-2xl">
+            ${Array(2).fill(0).map(()=>`
+              <span class="font-display">⚡ RECOGNIZE</span>
+              <span class="ar-logo text-white" style="text-shadow:none">الرقم الصعب</span>
+              <span class="font-display">✦ NOMINATE</span>
+              <span class="ar-logo text-white" style="text-shadow:none">الرقم الصعب</span>
+              <span class="font-display">★ CELEBRATE</span>
+              <span class="ar-logo text-white" style="text-shadow:none">الرقم الصعب</span>
+              <span class="font-display">⚡ INSPIRE</span>
+              <span class="ar-logo text-white" style="text-shadow:none">الرقم الصعب</span>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FEATURES ============ -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative">
+        <div class="text-center mb-16">
+          <div class="section-divider justify-center">
+            <span class="text-[10px] font-black text-red-400 tracking-[0.3em] uppercase font-mono">// FEATURES_MATRIX</span>
+          </div>
+          <h2 class="font-display font-black text-5xl md:text-6xl mb-4 tracking-tight">
+            Recognition, <span class="text-gradient-red">reimagined.</span>
+          </h2>
+          <p class="text-gray-400 text-lg max-w-2xl mx-auto">A fully digital, transparent, and gamified way to celebrate the people who power Vodafone Oman.</p>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${[
+            {title:'Peer Nominations', desc:'Nominate 2-3 colleagues anonymously, fairly, and frictionlessly.', icon:'🤝', code:'01'},
+            {title:'Live Leaderboard', desc:'Real-time rankings with interactive holographic visualizations.', icon:'📊', code:'02'},
+            {title:'Hall of Fame', desc:'The quarter\'s champion gets a cinematic announcement.', icon:'🏆', code:'03'},
+            {title:'Power Analytics', desc:'Management dashboards with deep participation insights.', icon:'⚡', code:'04'},
+            {title:'Vodafone Native', desc:'Designed in the spirit of the brand — bold, premium, fearless.', icon:'✨', code:'05'},
+            {title:'Enterprise Secure', desc:'Approved emails only, encrypted credentials, duplicate-proof.', icon:'🔒', code:'06'},
+          ].map((f,i)=>`
+            <div class="card-dark hud-corner p-7 hover-lift fade-in relative" style="animation-delay:${i*0.08}s">
+              <div class="absolute top-4 right-4 text-[10px] font-mono text-red-500/40">[${f.code}]</div>
+              <div class="w-14 h-14 rounded-2xl gradient-red flex items-center justify-center text-2xl mb-5 glow-red">${f.icon}</div>
+              <h3 class="font-display font-bold text-xl text-white mb-2">${f.title}</h3>
+              <p class="text-gray-400 leading-relaxed text-sm">${f.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- ============ HOW IT WORKS ============ -->
+      <section class="py-24 relative overflow-hidden border-y border-white/5">
+        <div class="absolute inset-0 grid-overlay opacity-50"></div>
+        <!-- Arabic logo decorative -->
+        <div class="absolute top-1/2 right-10 -translate-y-1/2 w-80 h-80 opacity-10 rotate-slow hidden lg:block">
+          <img src="${ARABIC_LOGO_URL}" alt="" class="w-full h-full object-contain"/>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div class="text-center mb-16">
+            <div class="section-divider justify-center">
+              <span class="text-[10px] font-black text-red-400 tracking-[0.3em] uppercase font-mono">// PROCESS_FLOW</span>
+            </div>
+            <h2 class="font-display font-black text-5xl md:text-6xl mb-4 tracking-tight">
+              Three steps to <span class="text-gradient-red">recognition.</span>
+            </h2>
+          </div>
+          <div class="grid md:grid-cols-3 gap-8 relative">
+            ${[
+              {n:'01', title:'Sign In', desc:'Use your approved Vodafone email to create an account.', icon:'🔐'},
+              {n:'02', title:'Nominate', desc:'Pick 2 to 3 colleagues and tell us why they deserve the title.', icon:'⭐'},
+              {n:'03', title:'Celebrate', desc:'Watch the live leaderboard and crown the quarter\'s winner.', icon:'🎉'},
+            ].map((s,i)=>`
+              <div class="relative">
+                <div class="absolute -top-6 -right-2 text-[120px] font-black text-red-600/15 select-none font-display leading-none">${s.n}</div>
+                <div class="card-dark hud-corner p-8 hover-lift relative">
+                  <div class="w-14 h-14 rounded-2xl gradient-red flex items-center justify-center text-2xl mb-5 glow-red">${s.icon}</div>
+                  <div class="text-[10px] font-mono text-red-400 tracking-widest mb-2">STEP_${s.n}</div>
+                  <h3 class="font-display font-bold text-2xl text-white mb-2">${s.title}</h3>
+                  <p class="text-gray-400 leading-relaxed">${s.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CTA ============ -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <div class="relative card-neo p-12 md:p-16 text-center overflow-hidden scan-line">
+          <div class="absolute inset-0 grid-overlay opacity-30"></div>
+          <div class="absolute top-6 right-6 w-24 h-24 rotate-slow opacity-30">
+            <img src="${VODAFONE_LOGO_URL}" class="w-full h-full" alt="" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+          </div>
+          <div class="absolute bottom-6 left-6 w-24 h-24 rotate-reverse opacity-30">
+            <img src="${VODAFONE_LOGO_URL}" class="w-full h-full" alt="" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+          </div>
+          <div class="relative">
+            <!-- BIG Arabic logo as centerpiece -->
+            <div class="relative inline-block mb-4" dir="rtl">
+              <div class="ar-ghost text-[5rem] md:text-[7rem] absolute top-0 left-0 right-0 opacity-30 select-none pointer-events-none" aria-hidden="true" style="transform:translate(-5px, 5px);">الرقم الصعب</div>
+              <h2 class="ar-mega ar-glow-pulse relative whitespace-nowrap" style="font-size:clamp(1.5rem, 4.5vw, 2.5rem);line-height:1.1;">الرقم الصعب</h2>
+            </div>
+            <div class="flex items-center justify-center gap-3 mb-6">
+              <div class="h-px w-12 bg-gradient-to-r from-transparent to-red-500"></div>
+              <span class="text-[10px] font-mono text-red-400 tracking-[0.3em] uppercase">Ready To Nominate?</span>
+              <div class="h-px w-12 bg-gradient-to-l from-transparent to-red-500"></div>
+            </div>
+            <p class="text-xl mb-10 text-gray-300 max-w-2xl mx-auto">Be part of the culture that celebrates excellence at Vodafone Oman.</p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <button onclick="navigate('signup')" class="btn-primary text-base">Create Your Account →</button>
+              <button onclick="navigate('adminLogin')" class="btn-secondary text-base">⚙️ Admin Portal</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FOOTER ============ -->
+      <footer class="border-t border-white/5 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <img src="${VODAFONE_LOGO_URL}" alt="Vodafone" class="w-12 h-12" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+              <div class="border-l border-white/10 pl-4">
+                <div class="ar-logo text-lg" style="line-height:1">الرقم الصعب</div>
+                <div class="text-[10px] font-mono text-gray-500 tracking-[0.2em] uppercase mt-1">VODAFONE OMAN</div>
+              </div>
+            </div>
+            <div class="text-xs font-mono text-gray-500">© 2026 VODAFONE OMAN. ALL_RIGHTS_RESERVED.</div>
+          </div>
+        </div>
+      </footer>
+    </main>
+  `;
+}
+
+/* ============================================================
+   VIEW: SIGNUP
+   ============================================================ */
+let signupFormState = { fullName:'', role:'', team:'', mobile:'', email:'', password:'', confirmPassword:'' };
+
+function ViewSignup() {
+  const suggestions = signupFormState.role === 'Retail' ? RETAIL_LOCATIONS :
+                      signupFormState.role === 'Customer Care' ? CC_TEAMS : [];
+
+  return `
+    ${Header()}
+    <main class="min-h-screen flex items-center justify-center px-4 py-12 grid-overlay relative">
+      <div class="w-full max-w-3xl fade-in relative z-10">
+        <div class="card-dark hud-corner overflow-hidden card-glow">
+          <!-- Header -->
+          <div class="relative gradient-red p-6 sm:p-8 overflow-hidden scan-line">
+            <div class="absolute top-4 right-4 w-20 h-20 opacity-30 rotate-slow">
+              <img src="${VODAFONE_LOGO_URL}" alt="" class="w-full h-full" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+            </div>
+            <div class="relative flex items-center gap-4">
+              <div class="relative">
+                <div class="absolute inset-0 bg-white blur-2xl opacity-30 rounded-2xl"></div>
+                <img src="${ARABIC_LOGO_URL}" alt="الرقم الصعب" class="relative w-16 h-16 object-contain bg-white/10 backdrop-blur rounded-2xl p-2 border border-white/20"/>
+              </div>
+              <div>
+                <div class="text-xs font-mono text-white/70 tracking-[0.2em] uppercase mb-1">// NEW_USER_REGISTRATION</div>
+                <h1 class="font-display font-black text-3xl text-white">Join the Recognition</h1>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step indicator -->
+          <div class="px-6 sm:px-8 pt-6 pb-2">
+            <div class="flex items-center">
+              ${[
+                {n:1, label:'Identity'},
+                {n:2, label:'Role'},
+                {n:3, label:'Security'},
+              ].map((s,i)=>{
+                const status = computeSignupStep(signupFormState) > s.n ? 'done' : computeSignupStep(signupFormState) === s.n ? 'active' : '';
+                return `
+                  <div class="flex items-center ${i<2?'flex-1':''}">
+                    <div class="flex flex-col items-center gap-1.5">
+                      <div class="step-dot ${status}">${status==='done'?'✓':s.n}</div>
+                      <div class="text-[10px] font-mono text-gray-500 uppercase tracking-wider hidden sm:block">${s.label}</div>
+                    </div>
+                    ${i<2 ? `<div class="step-connector ${status==='done'?'active':''}"></div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <form id="signupForm" class="p-6 sm:p-8 pt-4 space-y-5" onsubmit="return handleSignup(event)">
+
+            <!-- SECTION 1: IDENTITY -->
+            <div>
+              <div class="text-[10px] font-mono font-black text-red-400 uppercase tracking-[0.2em] mb-3">// [01] WHO_ARE_YOU</div>
+              <div class="space-y-4">
+                <div>
+                  <label class="field-label">Full Name *</label>
+                  <input name="fullName" type="text" class="input-field" placeholder="e.g. Ahmed Al Harthi" required value="${signupFormState.fullName}" oninput="signupFormState.fullName=this.value" autocomplete="name"/>
+                </div>
+                <div>
+                  <label class="field-label">Company Email *</label>
+                  <input name="email" type="email" class="input-field" placeholder="name@vodafone.om" required value="${signupFormState.email}" oninput="signupFormState.email=this.value" autocomplete="email"/>
+                  <div class="mt-2 text-xs text-gray-500 flex items-start gap-2">
+                    <span class="text-amber-400 mt-0.5">⚠</span>
+                    <span>Only pre-approved Vodafone Oman employees can register.</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">Mobile Number *</label>
+                  <input name="mobile" type="tel" class="input-field" placeholder="+968 9XXX XXXX" required value="${signupFormState.mobile}" oninput="signupFormState.mobile=this.value" autocomplete="tel"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-white/5"></div>
+
+            <!-- SECTION 2: ROLE & TEAM -->
+            <div>
+              <div class="text-[10px] font-mono font-black text-red-400 uppercase tracking-[0.2em] mb-3">// [02] YOUR_ROLE</div>
+
+              <label class="field-label">Role *</label>
+              <div class="grid grid-cols-2 gap-3 mb-5">
+                <button type="button" onclick="signupFormState.role='Retail'; signupFormState.team=''; render();" class="card-neo p-4 text-left transition hover:border-red-500/50 ${signupFormState.role==='Retail'?'border-red-500':'border-white/10'}" style="${signupFormState.role==='Retail'?'box-shadow:0 0 30px rgba(230,0,0,0.3);border-color:#E60000':''}">
+                  <div class="text-3xl mb-2">🏪</div>
+                  <div class="font-bold text-white">Retail</div>
+                  <div class="text-xs text-gray-400 mt-1">Store / Outlet teams</div>
+                  ${signupFormState.role==='Retail' ? '<div class="absolute top-3 right-3 text-red-400 text-xl">✓</div>' : ''}
+                </button>
+                <button type="button" onclick="signupFormState.role='Customer Care'; signupFormState.team=''; render();" class="card-neo p-4 text-left transition hover:border-red-500/50 ${signupFormState.role==='Customer Care'?'border-red-500':'border-white/10'}" style="${signupFormState.role==='Customer Care'?'box-shadow:0 0 30px rgba(230,0,0,0.3);border-color:#E60000':''}">
+                  <div class="text-3xl mb-2">🎧</div>
+                  <div class="font-bold text-white">Customer Care</div>
+                  <div class="text-xs text-gray-400 mt-1">Voice, Digital, Enterprise</div>
+                  ${signupFormState.role==='Customer Care' ? '<div class="absolute top-3 right-3 text-red-400 text-xl">✓</div>' : ''}
+                </button>
+              </div>
+
+              <input type="hidden" name="role" value="${signupFormState.role}"/>
+
+              ${signupFormState.role ? `
+                <label class="field-label">${signupFormState.role==='Customer Care' ? 'Customer Care Team' : 'Retail Location'} *</label>
+                <input name="team" type="text" class="input-field mb-3" placeholder="Search or select below..." required value="${signupFormState.team}" oninput="signupFormState.team=this.value"/>
+                <div class="card-neo p-4">
+                  <div class="text-[10px] font-mono text-gray-400 uppercase tracking-wider mb-3">
+                    ${signupFormState.role==='Retail' ? `📍 ${RETAIL_LOCATIONS.length} locations` : `📞 ${CC_TEAMS.length} teams`}
+                  </div>
+                  <div class="chip-grid">
+                    ${suggestions.map(t=>`
+                      <button type="button" onclick="signupFormState.team='${t}'; render();" class="badge-tag ${signupFormState.team===t?'selected':''}" title="${t}">
+                        ${signupFormState.team===t ? '✓ ' : ''}${t}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : `
+                <div class="card-neo p-6 text-center text-sm text-gray-500">
+                  Select your role above to see available teams
+                </div>
+              `}
+            </div>
+
+            <div class="border-t border-white/5"></div>
+
+            <!-- SECTION 3: SECURITY -->
+            <div>
+              <div class="text-[10px] font-mono font-black text-red-400 uppercase tracking-[0.2em] mb-3">// [03] SECURE_YOUR_ACCOUNT</div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="field-label">Password *</label>
+                  <input id="pwInput" name="password" type="password" class="input-field" placeholder="Min 6 characters" required minlength="6" value="${signupFormState.password}" oninput="signupFormState.password=this.value; renderPwStrength(this.value);" autocomplete="new-password"/>
+                  <div id="pwStrength" class="pw-strength">
+                    <div class="pw-strength__bar"></div>
+                    <div class="pw-strength__bar"></div>
+                    <div class="pw-strength__bar"></div>
+                    <div class="pw-strength__bar"></div>
+                  </div>
+                  <div id="pwLabel" class="pw-strength__label text-gray-500">Enter password</div>
+                </div>
+                <div>
+                  <label class="field-label">Confirm Password *</label>
+                  <input name="confirmPassword" type="password" class="input-field" placeholder="Re-enter password" required minlength="6" value="${signupFormState.confirmPassword}" oninput="signupFormState.confirmPassword=this.value" autocomplete="new-password"/>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary w-full text-lg py-4 mt-2">Create My Account →</button>
+            <p class="text-center text-sm text-gray-400">
+              Already have an account?
+              <button type="button" onclick="navigate('login')" class="text-red-400 font-bold hover:underline">Sign in</button>
+            </p>
+          </form>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+
+/* ============================================================
+   SIGNUP HELPERS — step progress + password strength
+   ============================================================ */
+function computeSignupStep(s) {
+  if (!s.fullName || !s.email || !s.mobile) return 1;
+  if (!s.role || !s.team) return 2;
+  if (!s.password || s.password.length < 6 || s.password !== s.confirmPassword) return 3;
+  return 4;
+}
+
+function pwScore(pw) {
+  if (!pw) return 0;
+  let score = 0;
+  if (pw.length >= 6) score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score++;
+  return Math.min(4, score);
+}
+
+function renderPwStrength(pw) {
+  const score = pwScore(pw);
+  const bars = document.querySelectorAll('#pwStrength .pw-strength__bar');
+  const label = document.getElementById('pwLabel');
+  if (!bars.length) return;
+  bars.forEach((b,i)=>{
+    b.classList.remove('weak','medium','strong');
+    if (i < score) {
+      b.classList.add(score<=1 ? 'weak' : score<=2 ? 'medium' : 'strong');
+    }
+  });
+  if (label) {
+    const txt = ['Enter password','Weak','Fair','Good','Strong'][score];
+    const col = ['text-gray-500','text-red-400','text-amber-400','text-emerald-400','text-emerald-400'][score];
+    label.className = 'pw-strength__label ' + col;
+    label.textContent = txt;
+  }
+}
+
+function handleSignup(e) {
+  e.preventDefault();
+  const f = e.target;
+  const data = {
+    fullName: f.fullName.value.trim(),
+    role: f.role.value,
+    team: f.team.value.trim(),
+    mobile: f.mobile.value.trim(),
+    email: f.email.value.trim().toLowerCase(),
+    password: f.password.value,
+    confirmPassword: f.confirmPassword.value,
+  };
+  signupFormState = data;
+
+  if (!data.fullName) { toast('Please enter your full name','error'); return false; }
+  if (!data.role) { toast('Please select your role','error'); return false; }
+  if (!data.team) { toast('Please enter your team / location','error'); return false; }
+  if (!validateMobile(data.mobile)) { toast('Invalid mobile number','error'); return false; }
+  if (!validateEmail(data.email)) { toast('Invalid email','error'); return false; }
+  if (data.password.length < 6) { toast('Password must be at least 6 characters','error'); return false; }
+  if (data.password !== data.confirmPassword) { toast('Passwords do not match','error'); return false; }
+
+  const approved = state.approvedEmails.find(a => a.email.toLowerCase() === data.email);
+  if (!approved) { toast('Email not approved. Contact admin.','error'); return false; }
+  if (state.users.find(u => u.email === data.email)) { toast('Email already registered','warning'); return false; }
+
+  state.users.push({
+    ...data,
+    department: approved.department || '',
+    registeredAt: new Date().toISOString(),
+    disabled: false,
+  });
+  saveState();
+  toast('🎉 Account created!','success');
+  signupFormState = { fullName:'', role:'', team:'', mobile:'', email:'', password:'', confirmPassword:'' };
+  state.currentUser = state.users[state.users.length-1];
+  saveState();
+  confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors:['#E60000','#FFFFFF','#FF1A1A']});
+  setTimeout(()=>navigate('dashboard'), 800);
+  return false;
+}
+
+/* ============================================================
+   VIEW: LOGIN
+   ============================================================ */
+function ViewLogin() {
+  return `
+    ${Header()}
+    <main class="min-h-screen flex items-center justify-center px-4 py-12 grid-overlay relative">
+      <div class="w-full max-w-md fade-in relative z-10">
+        <div class="card-dark hud-corner overflow-hidden card-glow">
+          <div class="relative gradient-red p-8 text-center overflow-hidden scan-line">
+            <div class="absolute top-4 right-4 w-16 h-16 opacity-30 rotate-slow">
+              <img src="${VODAFONE_LOGO_URL}" alt="" class="w-full h-full" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+            </div>
+            <div class="relative">
+              <img src="${ARABIC_LOGO_URL}" alt="الرقم الصعب" class="w-20 h-20 object-contain bg-white/10 backdrop-blur rounded-2xl p-2 mx-auto mb-3 border border-white/20"/>
+              <div class="text-xs font-mono text-white/70 tracking-[0.2em] uppercase mb-2">// AUTHENTICATION</div>
+              <h1 class="font-display font-black text-3xl text-white">Welcome Back</h1>
+            </div>
+          </div>
+          <form class="p-8 space-y-5" onsubmit="return handleLogin(event)">
+            <div>
+              <label class="field-label">// Email</label>
+              <input name="email" type="email" class="input-field" placeholder="name@vodafone.om" required/>
+            </div>
+            <div>
+              <label class="field-label">// Password</label>
+              <input name="password" type="password" class="input-field" placeholder="••••••••" required/>
+            </div>
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" class="rounded accent-red-600"/>
+                <span class="text-gray-400">Remember</span>
+              </label>
+              <button type="button" onclick="forgotPassword()" class="text-sm text-red-400 font-bold hover:underline">Forgot?</button>
+            </div>
+            <button type="submit" class="btn-primary w-full text-lg py-4">Authenticate →</button>
+            <div class="text-center text-sm text-gray-400">
+              New here? <button type="button" onclick="navigate('signup')" class="text-red-400 font-bold hover:underline">Create account</button>
+            </div>
+            <div class="border-t border-white/5 pt-4 text-center">
+              <button type="button" onclick="navigate('adminLogin')" class="text-xs text-gray-500 hover:text-red-400 font-mono uppercase tracking-[0.2em]">⚙️ ADMIN_LOGIN</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = e.target.email.value.trim().toLowerCase();
+  const password = e.target.password.value;
+  const user = state.users.find(u => u.email === email && u.password === password);
+  if (!user) { toast('Invalid credentials','error'); return false; }
+  if (user.disabled) { toast('Account disabled','error'); return false; }
+  state.currentUser = user;
+  saveState();
+  toast(`Welcome back, ${user.fullName} 👋`,'success');
+  setTimeout(()=>navigate('dashboard'), 500);
+  return false;
+}
+
+function forgotPassword() {
+  modal(`
+    <div class="p-8">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 gradient-red rounded-2xl mx-auto flex items-center justify-center text-3xl mb-4 glow-red">🔑</div>
+        <h2 class="font-display font-black text-2xl text-white">Reset Password</h2>
+        <p class="text-gray-400 mt-2 text-sm">Enter your email to receive a reset link</p>
+      </div>
+      <input id="forgotEmail" type="email" class="input-field mb-4" placeholder="name@vodafone.om"/>
+      <div class="flex gap-3">
+        <button onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+        <button onclick="closeModal(); toast('Reset link sent ✉️','success');" class="btn-primary flex-1">Send Link</button>
+      </div>
+    </div>
+  `);
+}
+
+/* ============================================================
+   VIEW: ADMIN LOGIN
+   ============================================================ */
+function ViewAdminLogin() {
+  return `
+    ${Header()}
+    <main class="min-h-screen flex items-center justify-center px-4 py-12 grid-overlay relative overflow-hidden">
+      <div class="stars opacity-50"></div>
+      <div class="w-full max-w-md fade-in relative z-10">
+        <div class="card-dark hud-corner overflow-hidden card-glow scan-line">
+          <div class="relative p-8 text-center border-b border-red-500/20">
+            <div class="absolute top-4 right-4 w-12 h-12 opacity-40 rotate-slow">
+              <img src="${VODAFONE_LOGO_URL}" alt="" class="w-full h-full" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+            </div>
+            <div class="w-16 h-16 gradient-red rounded-2xl mx-auto flex items-center justify-center text-3xl mb-4 glow-red-strong">⚙️</div>
+            <div class="text-xs font-mono text-red-400 tracking-[0.2em] uppercase mb-1">// SECURE_ACCESS</div>
+            <h1 class="font-display font-black text-3xl text-white">Admin Portal</h1>
+          </div>
+          <form class="p-8 space-y-5" onsubmit="return handleAdminLogin(event)">
+            <div>
+              <label class="field-label">// Admin Email</label>
+              <input name="email" type="email" class="input-field" placeholder="admin@vodafone.om" value="admin@vodafone.om" required/>
+            </div>
+            <div>
+              <label class="field-label">// Password</label>
+              <input name="password" type="password" class="input-field" placeholder="••••••••" value="admin123" required/>
+            </div>
+            <button type="submit" class="btn-primary w-full text-lg py-4">Access Dashboard →</button>
+            <div class="card-neo p-3 text-xs text-gray-400 text-center font-mono">
+              🔒 DEMO: <span class="text-red-400">admin@vodafone.om</span> / <span class="text-red-400">admin123</span>
+            </div>
+            <button type="button" onclick="navigate('login')" class="w-full text-xs text-gray-500 hover:text-red-400 font-mono uppercase tracking-[0.2em]">← BACK_TO_EMPLOYEE_LOGIN</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+function handleAdminLogin(e) {
+  e.preventDefault();
+  const email = e.target.email.value.trim().toLowerCase();
+  const password = e.target.password.value;
+  if (email === 'admin@vodafone.om' && password === 'admin123') {
+    state.currentAdmin = { email };
+    saveState();
+    toast('Access granted','success');
+    setTimeout(()=>navigate('admin'), 500);
+  } else {
+    toast('Invalid credentials','error');
+  }
+  return false;
+}
+
+/* ============================================================
+   VIEW: DASHBOARD (Nomination Form)
+   ============================================================ */
+let nominationForm = { nominations: [{ id:Date.now(), nomineeEmail:'', reasons:[], otherReason:'', comment:'' }] };
+
+function ViewDashboard() {
+  if (!state.currentUser) { navigate('login'); return ''; }
+  const u = state.currentUser;
+  const alreadySubmitted = state.nominations.some(n => n.nominatorEmail === u.email && n.quarter === state.currentQuarter);
+
+  if (alreadySubmitted) return ViewDashboardSubmitted();
+
+  const filledCount = nominationForm.nominations.filter(n => n.nomineeEmail && n.reasons.length > 0).length;
+  const canAdd = nominationForm.nominations.length < 3;
+  const canSubmit = filledCount >= 2;
+
+  const reasonOptions = [
+    'Outstanding Performance','Team Player','Leadership','Customer Excellence','Innovation',
+    'Problem Solving','Positive Attitude','Reliability','Going Above & Beyond','Consistently Delivers Results',
+    'Helps Other Colleagues','Excellent Communication','Takes Initiative','Ownership & Accountability',
+    'Creativity','Quality of Work','Strong Work Ethic','Exceptional Customer Experience','Living the Company Values','Other'
+  ];
+
+  return `
+    ${Header()}
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid-overlay">
+      <!-- Welcome -->
+      <div class="card-dark hud-corner p-5 sm:p-8 mb-6 fade-in relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-72 h-72 opacity-5 rotate-slow pointer-events-none">
+          <img src="${VODAFONE_LOGO_URL}" alt="" class="w-full h-full" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+        </div>
+        <div class="relative flex items-center gap-4 sm:gap-5">
+          <div class="avatar w-14 h-14 sm:w-20 sm:h-20 text-lg sm:text-2xl glow-red flex-shrink-0" style="background:linear-gradient(135deg,${colorFromString(u.fullName)},#B30000)">
+            ${getInitials(u.fullName)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="pill pill-red mb-2">⚡ ${state.currentQuarter}</div>
+            <h1 class="font-display font-black text-2xl sm:text-3xl md:text-4xl text-white truncate">Hi, ${u.fullName.split(' ')[0]} 👋</h1>
+            <p class="text-gray-400 mt-1 text-sm sm:text-base">Recognize the colleagues who made an impact this quarter.</p>
+          </div>
+          <div class="hidden lg:block flex-shrink-0">
+            <img src="${ARABIC_LOGO_URL}" alt="الرقم الصعب" class="w-20 h-20 object-contain ar-logo-img floating"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rules -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+        ${[
+          {icon:'✓', title:'MINIMUM 2', desc:'You must nominate at least <strong class="text-white">2 colleagues</strong>', code:'01'},
+          {icon:'⭐', title:'MAXIMUM 3', desc:'Up to <strong class="text-white">3 nominations</strong> per employee', code:'02'},
+          {icon:'🔒', title:'NO EDITS', desc:'Once submitted, <strong class="text-white">cannot be edited</strong>', code:'03'},
+        ].map((r,i)=>`
+          <div class="card-dark hud-corner p-5 fade-in" style="animation-delay:${i*0.05}s">
+            <div class="absolute top-3 right-3 text-[10px] font-mono text-red-500/40">[${r.code}]</div>
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-10 h-10 rounded-xl gradient-red flex items-center justify-center text-lg glow-red">${r.icon}</div>
+              <div class="font-mono text-xs font-bold text-red-400 tracking-widest">${r.title}</div>
+            </div>
+            <p class="text-sm text-gray-400">${r.desc}</p>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- ============= VOTE COUNTER (circular) ============= -->
+      <div class="card-dark hud-corner p-6 mb-6 fade-in relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-48 h-48 opacity-5 rotate-slow">
+          <img src="${VODAFONE_LOGO_URL}" alt="" class="w-full h-full" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+        </div>
+        <div class="relative flex flex-col sm:flex-row items-center sm:items-stretch gap-6">
+
+          <!-- Circular counter -->
+          <div class="flex-shrink-0">
+            <div class="vote-ring">
+              ${(() => {
+                const target = 3; // visualize against max
+                const minRequired = 2;
+                const radius = 60;
+                const circ = 2 * Math.PI * radius;
+                const progress = Math.min(filledCount / target, 1);
+                const dashOffset = circ * (1 - progress);
+                const ringColor = filledCount >= minRequired ? '#10B981' : filledCount >= 1 ? '#F59E0B' : '#E60000';
+                return `
+                  <svg width="140" height="140" viewBox="0 0 140 140">
+                    <circle class="vote-ring__track" cx="70" cy="70" r="${radius}"/>
+                    <circle class="vote-ring__fill" cx="70" cy="70" r="${radius}"
+                      stroke="${ringColor}"
+                      stroke-dasharray="${circ}"
+                      stroke-dashoffset="${dashOffset}"/>
+                  </svg>
+                  <div class="vote-ring__center">
+                    <div class="stat-number text-4xl ${filledCount>=minRequired?'text-emerald-400':'text-white'}">${filledCount}</div>
+                    <div class="text-[10px] font-mono text-gray-400 uppercase tracking-widest">of ${target}</div>
+                  </div>
+                `;
+              })()}
+            </div>
+          </div>
+
+          <!-- Status + tips -->
+          <div class="flex-1 min-w-0 text-center sm:text-left">
+            <div class="text-[10px] font-mono font-black text-red-400 uppercase tracking-[0.2em] mb-2">// YOUR_VOTES</div>
+            ${filledCount === 0 ? `
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-2">Let's get started</h3>
+              <p class="text-gray-400 text-sm">Pick <strong class="text-white">at least 2 colleagues</strong> who made the biggest impact this quarter. You can nominate up to <strong class="text-white">3</strong>.</p>
+            ` : filledCount === 1 ? `
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-amber-400 mb-2">One more to go!</h3>
+              <p class="text-gray-400 text-sm">You've completed <strong class="text-white">1 nomination</strong>. Add at least <strong class="text-amber-400">one more</strong> to be able to submit.</p>
+            ` : filledCount === 2 ? `
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-emerald-400 mb-2">✓ Ready to submit!</h3>
+              <p class="text-gray-400 text-sm">Minimum reached. You can add <strong class="text-white">1 more</strong> (optional) — or scroll down to submit now.</p>
+            ` : `
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-emerald-400 mb-2">🎯 Maximum reached!</h3>
+              <p class="text-gray-400 text-sm">All <strong class="text-white">3 nominations</strong> complete. Scroll down to submit your final picks.</p>
+            `}
+
+            <!-- Pills row -->
+            <div class="flex flex-wrap gap-2 mt-4 justify-center sm:justify-start">
+              <div class="pill ${filledCount>=1?'pill-green':'pill-gray'}">${filledCount>=1?'✓':'○'} Vote 1</div>
+              <div class="pill ${filledCount>=2?'pill-green':'pill-gray'}">${filledCount>=2?'✓':'○'} Vote 2 <span class="opacity-60 ml-1">(required)</span></div>
+              <div class="pill ${filledCount>=3?'pill-green':'pill-gray'}">${filledCount>=3?'✓':'○'} Vote 3 <span class="opacity-60 ml-1">(optional)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nominations -->
+      <div class="space-y-6">
+        ${nominationForm.nominations.map((nom, idx) => {
+          const selectedEmp = state.approvedEmails.find(e => e.email === nom.nomineeEmail);
+          return `
+            <div class="card-dark hud-corner p-5 sm:p-8 fade-in" style="animation-delay:${idx*0.1}s">
+              <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 gradient-red rounded-2xl flex items-center justify-center text-white font-black text-lg glow-red">${idx+1}</div>
+                  <div>
+                    <div class="text-[10px] font-mono text-red-400 tracking-widest">// NOMINATION_${String(idx+1).padStart(2,'0')}</div>
+                    <h3 class="font-display font-bold text-xl text-white">${selectedEmp ? selectedEmp.fullName : 'Select a colleague'}</h3>
+                  </div>
+                </div>
+                ${nominationForm.nominations.length > 1 ? `
+                  <button onclick="removeNomination(${idx})" class="text-sm text-red-400 hover:bg-red-500/10 px-4 py-2 rounded-xl font-bold border border-red-500/30">🗑️ Remove</button>
+                ` : ''}
+              </div>
+
+              <label class="field-label">// I_NOMINATE</label>
+              <div class="relative mb-4">
+                <input type="text"
+                  class="input-field"
+                  placeholder="🔍 Search by name, role, or team..."
+                  value="${selectedEmp ? selectedEmp.fullName : ''}"
+                  oninput="searchNominee(${idx}, this.value)"
+                  onfocus="searchNominee(${idx}, this.value)"
+                  id="search_${idx}"/>
+                <div id="results_${idx}" class="hidden absolute top-full mt-2 left-0 right-0 card-dark border border-red-500/20 rounded-2xl shadow-2xl max-h-72 overflow-y-auto z-30"></div>
+              </div>
+
+              ${selectedEmp ? `
+                <div class="card-neo p-6 mb-6 relative overflow-hidden scan-line">
+                  <div class="absolute -top-12 -right-12 w-40 h-40 opacity-10 rotate-slow">
+                    <img src="${VODAFONE_LOGO_URL}" alt="" class="w-full h-full" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+                  </div>
+                  <div class="relative flex items-center gap-4 mb-4">
+                    <div class="avatar w-16 h-16 text-xl glow-red" style="background:linear-gradient(135deg,${colorFromString(selectedEmp.fullName)},#B30000)">
+                      ${getInitials(selectedEmp.fullName)}
+                    </div>
+                    <div class="flex-1">
+                      <div class="font-display font-bold text-xl text-white">${selectedEmp.fullName}</div>
+                      <div class="flex items-center gap-2 mt-1 flex-wrap">
+                        <span class="pill pill-red">${selectedEmp.role}</span>
+                        <span class="pill pill-gray">${selectedEmp.team}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-center pt-4 border-t border-red-500/20">
+                    <p class="text-gray-300 text-sm">I nominate <strong class="text-red-400">${selectedEmp.fullName}</strong> to be</p>
+                    <div class="ar-logo text-4xl my-2 glow-text-red">الرقم الصعب</div>
+                    <p class="text-xs text-gray-500 font-mono uppercase tracking-widest">— the unmatched one — this quarter</p>
+                  </div>
+                </div>
+
+                <label class="field-label">// REASONS <span class="normal-case text-[10px] text-gray-500">(select all that apply)</span></label>
+                <div class="flex flex-wrap mb-4">
+                  ${reasonOptions.map(r => `
+                    <span class="badge-tag ${nom.reasons.includes(r)?'selected':''}" onclick="toggleReason(${idx}, '${r}')">
+                      ${nom.reasons.includes(r) ? '✓ ' : ''}${r}
+                    </span>
+                  `).join('')}
+                </div>
+
+                ${nom.reasons.includes('Other') ? `
+                  <div class="mb-4 slide-in-r">
+                    <label class="field-label">// Please tell us why:</label>
+                    <textarea class="input-field" rows="3" placeholder="Describe..." oninput="updateOther(${idx}, this.value)">${nom.otherReason}</textarea>
+                  </div>
+                ` : ''}
+
+                <label class="field-label">// Additional Comments <span class="normal-case text-[10px] text-gray-500">(optional)</span></label>
+                <textarea class="input-field" rows="3" placeholder="Tell us why this colleague deserves to become الرقم الصعب." oninput="updateComment(${idx}, this.value)">${nom.comment}</textarea>
+              ` : `
+                <div class="card-glass p-10 text-center">
+                  <div class="text-4xl mb-2 floating">🔍</div>
+                  <div class="font-semibold text-gray-400">Search and select a colleague to nominate</div>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- ============ STICKY ACTION BAR ============ -->
+      <div class="sticky-action-bar mt-8 fade-in">
+        <div class="flex items-center gap-3 flex-wrap sm:flex-nowrap">
+          <!-- Inline mini-counter on mobile -->
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 flex-shrink-0">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm ${canSubmit?'bg-emerald-500/20 text-emerald-400':'bg-red-500/20 text-red-400'}">${filledCount}</div>
+            <span class="text-xs font-mono text-gray-400 uppercase tracking-wider hidden sm:inline">of 3</span>
+          </div>
+
+          ${canAdd ? `
+            <button onclick="addNomination()" class="btn-secondary flex-1 sm:flex-none flex items-center justify-center gap-2 py-3 text-sm">
+              <span class="text-xl text-red-400">+</span>
+              <span class="hidden sm:inline">Add Another</span>
+              <span class="sm:hidden">Add</span>
+            </button>
+          ` : `
+            <div class="flex-1 sm:flex-none pill pill-green py-3 px-4 text-center">✓ Max 3</div>
+          `}
+
+          <button onclick="submitNominations()" class="btn-primary flex-1 py-3.5 text-base sm:text-lg" ${!canSubmit?'disabled':''}>
+            ${canSubmit
+              ? '<span class="inline-flex items-center gap-2">🚀 Submit ' + filledCount + ' Nomination' + (filledCount>1?'s':'') + '</span>'
+              : `<span class="inline-flex items-center gap-2">🔒 Need ${2-filledCount} more</span>`}
+          </button>
+        </div>
+      </div>
+
+      <div class="h-6"></div>
+    </main>
+  `;
+}
+
+function ViewDashboardSubmitted() {
+  const u = state.currentUser;
+  const myNoms = state.nominations.filter(n => n.nominatorEmail === u.email && n.quarter === state.currentQuarter);
+  return `
+    ${Header()}
+    <main class="max-w-3xl mx-auto px-4 py-16 text-center fade-in">
+      <div class="card-dark hud-corner p-12 relative overflow-hidden scan-line">
+        <div class="absolute -top-20 -right-20 w-72 h-72 opacity-10 rotate-slow">
+          <img src="${VODAFONE_LOGO_URL}" alt="" class="w-full h-full" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+        </div>
+        <div class="relative">
+          <div class="text-8xl mb-6 floating">🎉</div>
+          <h1 class="font-display font-black text-5xl text-white mb-3 glow-text-red">Thank You!</h1>
+          <p class="text-lg text-gray-300 mb-2">Your nominations are submitted.</p>
+          <p class="text-gray-500 mb-8 font-mono text-sm">// YOU_HELPED_RECOGNIZE_OUTSTANDING_COLLEAGUES</p>
+
+          <div class="grid grid-cols-3 gap-4 mb-8 max-w-md mx-auto">
+            <div class="card-neo p-5">
+              <div class="stat-number text-4xl text-gradient-red">${myNoms.length}</div>
+              <div class="text-[10px] text-gray-400 mt-1 font-mono uppercase tracking-widest">Submitted</div>
+            </div>
+            <div class="card-neo p-5">
+              <div class="stat-number text-4xl text-emerald-400">✓</div>
+              <div class="text-[10px] text-gray-400 mt-1 font-mono uppercase tracking-widest">Status</div>
+            </div>
+            <div class="card-neo p-5">
+              <div class="stat-number text-3xl text-amber-400">${state.currentQuarter.split(' ')[0]}</div>
+              <div class="text-[10px] text-gray-400 mt-1 font-mono uppercase tracking-widest">${state.currentQuarter.split(' ')[1]}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="navigate('leaderboard')" class="btn-primary">🏆 See Leaderboard</button>
+            <button onclick="navigate('myActivity')" class="btn-secondary">View Activity</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+function searchNominee(idx, query) {
+  const u = state.currentUser;
+  const selectedEmails = nominationForm.nominations.map(n => n.nomineeEmail).filter(Boolean);
+  const currentEmail = nominationForm.nominations[idx].nomineeEmail;
+  const results = state.approvedEmails.filter(e =>
+    e.email !== u.email &&
+    (!selectedEmails.includes(e.email) || e.email === currentEmail) &&
+    (e.fullName.toLowerCase().includes(query.toLowerCase()) ||
+     e.team.toLowerCase().includes(query.toLowerCase()) ||
+     e.role.toLowerCase().includes(query.toLowerCase()))
+  ).slice(0, 8);
+
+  const box = document.getElementById('results_'+idx);
+  if (!box) return;
+  if (!results.length) {
+    box.innerHTML = `<div class="p-4 text-gray-500 text-sm text-center font-mono">// NO_RESULTS</div>`;
+  } else {
+    box.innerHTML = results.map(e => `
+      <div class="flex items-center gap-3 p-3 hover:bg-red-500/10 cursor-pointer border-b border-white/5 transition" onclick="selectNominee(${idx}, '${e.email}')">
+        <div class="avatar w-10 h-10 text-sm" style="background:linear-gradient(135deg,${colorFromString(e.fullName)},#B30000)">
+          ${getInitials(e.fullName)}
+        </div>
+        <div class="flex-1 text-left">
+          <div class="font-bold text-white text-sm">${e.fullName}</div>
+          <div class="text-xs text-gray-400 font-mono">${e.role} • ${e.team}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  box.classList.remove('hidden');
+  document.addEventListener('click', closeDropdown, { once:true });
+  function closeDropdown(ev){
+    if (!box.contains(ev.target) && ev.target.id !== 'search_'+idx) box.classList.add('hidden');
+  }
+}
+
+function selectNominee(idx, email) {
+  nominationForm.nominations[idx].nomineeEmail = email;
+  render();
+}
+function toggleReason(idx, reason) {
+  const r = nominationForm.nominations[idx].reasons;
+  const i = r.indexOf(reason);
+  if (i >= 0) r.splice(i, 1); else r.push(reason);
+  render();
+}
+function updateOther(idx, val) { nominationForm.nominations[idx].otherReason = val; }
+function updateComment(idx, val) { nominationForm.nominations[idx].comment = val; }
+function addNomination() {
+  if (nominationForm.nominations.length >= 3) return;
+  nominationForm.nominations.push({ id:Date.now(), nomineeEmail:'', reasons:[], otherReason:'', comment:'' });
+  render();
+}
+function removeNomination(idx) {
+  nominationForm.nominations.splice(idx, 1);
+  render();
+}
+function submitNominations() {
+  const u = state.currentUser;
+  // Enforce: minimum 2, maximum 3 nominations per user per quarter.
+  let valid = nominationForm.nominations.filter(n => n.nomineeEmail && n.reasons.length > 0);
+  if (valid.length < 2) { toast('Minimum 2 nominations required','error'); return; }
+  if (valid.length > 3) { toast('Maximum 3 nominations allowed','error'); return; }
+  // Defensive: no duplicates, no self-nominations
+  const seen = new Set();
+  valid = valid.filter(n => {
+    if (n.nomineeEmail === u.email) return false;
+    if (seen.has(n.nomineeEmail)) return false;
+    seen.add(n.nomineeEmail);
+    return true;
+  });
+  if (valid.length < 2) { toast('Duplicate or self-nominations removed — you now have fewer than 2 valid','error'); return; }
+  // Block double submission for the same quarter
+  if (state.nominations.some(n => n.nominatorEmail === u.email && n.quarter === state.currentQuarter)) {
+    toast('You have already submitted for this quarter','warning'); return;
+  }
+  valid.forEach(n => {
+    state.nominations.push({
+      id: 'nom_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+      nominatorEmail: u.email,
+      nominatorName: u.fullName,
+      nomineeEmail: n.nomineeEmail,
+      reasons: n.reasons,
+      otherReason: n.otherReason,
+      comment: n.comment,
+      quarter: state.currentQuarter,
+      submittedAt: new Date().toISOString(),
+    });
+  });
+  saveState();
+  nominationForm = { nominations: [{ id:Date.now(), nomineeEmail:'', reasons:[], otherReason:'', comment:'' }] };
+  toast('🎉 Submitted!','success');
+  confetti({ particleCount: 200, spread: 90, origin: { y: 0.6 }, colors:['#E60000','#FFD700','#FFFFFF']});
+  setTimeout(()=>render(), 600);
+}
+
+/* ============================================================
+   VIEW: LEADERBOARD
+   ============================================================ */
+let leaderboardFilters = { role:'', team:'', quarter:'' };
+
+function computeLeaderboard() {
+  const q = leaderboardFilters.quarter || state.currentQuarter;
+  let noms = state.nominations.filter(n => n.quarter === q);
+  const counts = {};
+  noms.forEach(n => { counts[n.nomineeEmail] = (counts[n.nomineeEmail]||0) + 1; });
+  let rows = Object.entries(counts).map(([email, count]) => {
+    const emp = state.approvedEmails.find(e => e.email === email);
+    return emp ? { ...emp, count } : null;
+  }).filter(Boolean);
+  if (leaderboardFilters.role) rows = rows.filter(r => r.role === leaderboardFilters.role);
+  if (leaderboardFilters.team) rows = rows.filter(r => r.team === leaderboardFilters.team);
+  rows.sort((a,b) => b.count - a.count);
+  const total = rows.reduce((s,r)=>s+r.count, 0);
+  rows.forEach((r,i) => {
+    r.rank = i+1;
+    r.percentage = total ? ((r.count/total)*100).toFixed(1) : 0;
+    r.trend = i < 3 ? 'up' : i < 7 ? 'stable' : 'down';
+  });
+  return rows;
+}
+
+function ViewLeaderboard() {
+  const rows = computeLeaderboard();
+  const totalApproved = state.approvedEmails.length;
+  const totalRegistered = state.users.length;
+  const q = leaderboardFilters.quarter || state.currentQuarter;
+  const totalNoms = state.nominations.filter(n=>n.quarter===q).length;
+  const activeParticipants = new Set(state.nominations.filter(n=>n.quarter===q).map(n=>n.nominatorEmail)).size;
+  const participation = totalRegistered ? Math.round((activeParticipants/totalRegistered)*100) : 0;
+  const allTeams = [...new Set(state.approvedEmails.map(e=>e.team))].sort();
+
+  return `
+    ${Header()}
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid-overlay">
+      <div class="text-center mb-10 fade-in relative">
+        <div class="inline-flex items-center gap-2 px-4 py-2 card-neo rounded-full mb-5">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+          </span>
+          <span class="text-[10px] font-mono font-bold text-red-400 tracking-[0.2em] uppercase">// LIVE_FEED</span>
+        </div>
+        <h1 class="font-display font-black text-5xl md:text-7xl mb-3 tracking-tight text-white">
+          The <span class="text-gradient-red glow-text-red">Leaderboard</span>
+        </h1>
+        <p class="text-lg text-gray-400 font-mono">${q} • FULL_TRANSPARENCY</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        ${[
+          {label:'TOTAL', value:totalApproved, color:'from-red-500 to-red-700', icon:'👥'},
+          {label:'REGISTERED', value:totalRegistered, color:'from-emerald-500 to-emerald-700', icon:'✓'},
+          {label:'NOMINATIONS', value:totalNoms, color:'from-amber-500 to-orange-700', icon:'⭐'},
+          {label:'ACTIVE', value:activeParticipants, color:'from-blue-500 to-indigo-700', icon:'⚡'},
+          {label:'PARTICIPATION', value:participation+'%', color:'from-purple-500 to-pink-700', icon:'📊'},
+        ].map((s,i)=>`
+          <div class="card-dark hud-corner p-5 hover-lift fade-in" style="animation-delay:${i*0.05}s">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center text-lg mb-3 glow-red">${s.icon}</div>
+            <div class="stat-number text-3xl text-white">${s.value}</div>
+            <div class="text-[10px] text-gray-400 mt-1 font-mono uppercase tracking-widest">${s.label}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Filters -->
+      <div class="card-dark hud-corner p-5 mb-8 fade-in">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="font-mono text-xs font-bold text-red-400 tracking-widest">// FILTER:</div>
+          <select class="input-field py-2.5 px-4 text-sm" style="width:auto" onchange="leaderboardFilters.role=this.value; render();">
+            <option value="">ALL ROLES</option>
+            <option value="Retail" ${leaderboardFilters.role==='Retail'?'selected':''}>Retail</option>
+            <option value="Customer Care" ${leaderboardFilters.role==='Customer Care'?'selected':''}>Customer Care</option>
+          </select>
+          <select class="input-field py-2.5 px-4 text-sm" style="width:auto; max-width:220px" onchange="leaderboardFilters.team=this.value; render();">
+            <option value="">ALL TEAMS</option>
+            ${allTeams.map(t=>`<option value="${t}" ${leaderboardFilters.team===t?'selected':''}>${t}</option>`).join('')}
+          </select>
+          <select class="input-field py-2.5 px-4 text-sm" style="width:auto" onchange="leaderboardFilters.quarter=this.value; render();">
+            ${state.quarters.map(qr=>`<option value="${qr}" ${q===qr?'selected':''}>${qr}</option>`).join('')}
+          </select>
+          ${(leaderboardFilters.role || leaderboardFilters.team) ? `
+            <button onclick="leaderboardFilters={role:'',team:'',quarter:''}; render();" class="text-sm text-red-400 hover:underline font-bold">CLEAR</button>
+          ` : ''}
+        </div>
+      </div>
+
+      ${state.leaderboardLocked ? `
+        <div class="card-neo p-4 mb-8 text-center text-amber-300 font-bold border-amber-500/30">
+          🔒 LEADERBOARD LOCKED — Final results
+        </div>
+      ` : ''}
+
+      <!-- Top 3 Podium -->
+      ${rows.length >= 3 ? `
+        <div class="grid grid-cols-3 gap-4 md:gap-8 mb-12 fade-in">
+          ${[1,0,2].map(i => {
+            const r = rows[i];
+            if (!r) return '';
+            const heights = ['h-44','h-56','h-36'];
+            const medals = ['🥈','🥇','🥉'];
+            const colors = ['rank-2','rank-1','rank-3'];
+            const pos = i===0?1:i===1?0:2;
+            return `
+              <div class="flex flex-col items-center" style="order:${pos===0?2:pos===1?1:3}">
+                <div class="avatar w-24 h-24 md:w-28 md:h-28 text-3xl md:text-4xl mb-3 ${i===0?'winner-glow':'glow-red'}" style="background:linear-gradient(135deg,${colorFromString(r.fullName)},#B30000)">
+                  ${getInitials(r.fullName)}
+                </div>
+                <div class="text-4xl mb-2 floating" style="animation-delay:${pos*0.3}s">${medals[pos]}</div>
+                <div class="font-display font-bold text-center text-sm md:text-lg text-white">${r.fullName}</div>
+                <div class="text-xs text-gray-400 mb-3 text-center font-mono">${r.team}</div>
+                <div class="${colors[pos]} ${heights[pos]} w-full rounded-t-3xl flex flex-col items-center justify-center text-white relative overflow-hidden scroll-shine">
+                  <div class="stat-number text-4xl md:text-6xl">${r.count}</div>
+                  <div class="text-[10px] uppercase tracking-widest opacity-90 mt-1 font-mono">nominations</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
+
+      <!-- Charts -->
+      <div class="grid lg:grid-cols-2 gap-6 mb-8">
+        <div class="card-dark hud-corner p-6 fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display font-bold text-xl text-white">📊 Top 10 Bar Chart</h3>
+            <span class="pill pill-red">LIVE</span>
+          </div>
+          <canvas id="barChart" height="280"></canvas>
+        </div>
+        <div class="card-dark hud-corner p-6 fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display font-bold text-xl text-white">🥧 Vote Distribution</h3>
+            <span class="pill pill-red">LIVE</span>
+          </div>
+          <canvas id="pieChart" height="280"></canvas>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card-dark hud-corner overflow-hidden fade-in">
+        <div class="p-6 border-b border-white/5 flex items-center justify-between">
+          <div>
+            <h3 class="font-display font-bold text-2xl text-white">Full Rankings</h3>
+            <p class="text-sm text-gray-400 mt-1 font-mono">${rows.length} NOMINEES_THIS_QUARTER</p>
+          </div>
+          <div class="pill pill-red">${q}</div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>🏆 RANK</th>
+                <th>EMPLOYEE</th>
+                <th>ROLE</th>
+                <th>TEAM</th>
+                <th class="text-center">NOMS</th>
+                <th class="text-center">%</th>
+                <th class="text-center">TREND</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length === 0 ? `
+                <tr><td colspan="7" class="text-center py-16 text-gray-500 font-mono">// NO_NOMINATIONS</td></tr>
+              ` : rows.map((r,i) => `
+                <tr class="fade-in" style="animation-delay:${i*0.02}s">
+                  <td>
+                    ${r.rank <= 3 ? `
+                      <div class="${['rank-1','rank-2','rank-3'][r.rank-1]} w-10 h-10 rounded-xl flex items-center justify-center text-white font-black">${r.rank}</div>
+                    ` : `
+                      <div class="w-10 h-10 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center text-gray-300 font-bold">${r.rank}</div>
+                    `}
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="avatar" style="background:linear-gradient(135deg,${colorFromString(r.fullName)},#B30000)">${getInitials(r.fullName)}</div>
+                      <div class="font-bold text-white">${r.fullName}</div>
+                    </div>
+                  </td>
+                  <td><span class="pill ${r.role==='Retail'?'pill-blue':'pill-amber'}">${r.role}</span></td>
+                  <td class="text-sm text-gray-400 font-mono">${r.team}</td>
+                  <td class="text-center">
+                    <span class="inline-flex items-center justify-center min-w-[3rem] h-9 bg-red-500/10 text-red-400 rounded-xl font-black text-sm border border-red-500/30">${r.count}</span>
+                  </td>
+                  <td class="text-center">
+                    <div class="flex items-center justify-center gap-2">
+                      <div class="w-16 progress-bar"><div class="progress-fill" style="width:${r.percentage}%"></div></div>
+                      <span class="text-sm font-bold text-gray-300 min-w-[3rem] font-mono">${r.percentage}%</span>
+                    </div>
+                  </td>
+                  <td class="text-center"><span class="text-xl">${r.trend==='up'?'📈':r.trend==='down'?'📉':'➡️'}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+function renderLeaderboardCharts() {
+  const rows = computeLeaderboard().slice(0, 10);
+  if (!rows.length) return;
+
+  Chart.defaults.color = '#9CA3AF';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+
+  const barCtx = document.getElementById('barChart');
+  if (barCtx) {
+    new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.fullName),
+        datasets: [{
+          label: 'Nominations',
+          data: rows.map(r => r.count),
+          backgroundColor: rows.map((_,i)=>i===0?'#FF1A1A':i===1?'#E60000':i===2?'#B30000':'rgba(230,0,0,0.5)'),
+          borderRadius: 10,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.05)'}, ticks: { font: { family: 'JetBrains Mono', size: 11 } } },
+          y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12, weight: 600 }, color: '#E5E7EB' } }
+        }
+      }
+    });
+  }
+  const pieCtx = document.getElementById('pieChart');
+  if (pieCtx) {
+    new Chart(pieCtx, {
+      type: 'doughnut',
+      data: {
+        labels: rows.slice(0,6).map(r => r.fullName),
+        datasets: [{
+          data: rows.slice(0,6).map(r => r.count),
+          backgroundColor: ['#FF1A1A','#E60000','#B30000','#7c2d12','#FF3838','#991b1b'],
+          borderWidth: 3,
+          borderColor: '#0A0A0F',
+          hoverOffset: 12,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom', labels:{ font:{ family: 'Inter', size: 11, weight: 600 }, padding: 14, usePointStyle: true, color: '#E5E7EB' } }
+        },
+        cutout: '65%',
+      }
+    });
+  }
+}
+
+/* ============================================================
+   VIEW: WINNER
+   ============================================================ */
+function ViewWinner() {
+  const rows = computeLeaderboard();
+  const winner = state.publishedWinner || rows[0];
+  if (!winner) {
+    return `
+      ${Header()}
+      <main class="max-w-3xl mx-auto px-4 py-16 text-center">
+        <div class="card-dark hud-corner p-12">
+          <div class="text-7xl mb-6">🏆</div>
+          <h1 class="font-display font-black text-4xl text-white mb-3">No Winner Crowned Yet</h1>
+          <p class="text-gray-400 font-mono">// AWAITING_${state.currentQuarter.replace(' ','_')}_CONCLUSION</p>
+        </div>
+      </main>
+    `;
+  }
+
+  const fullWinner = state.approvedEmails.find(e => e.email === winner.email || e.fullName === winner.fullName) || winner;
+  const count = winner.count || state.nominations.filter(n => n.nomineeEmail === fullWinner.email && n.quarter === state.currentQuarter).length;
+
+  setTimeout(()=>{
+    confetti({ particleCount: 250, spread: 120, origin: { y: 0.5 }, colors:['#E60000','#FFD700','#FFFFFF','#FF1A1A']});
+  }, 300);
+
+  return `
+    ${Header()}
+    <main class="max-w-6xl mx-auto px-4 py-12 fade-in relative">
+      <div class="text-center mb-10 relative">
+        <div class="inline-flex items-center gap-2 card-neo rounded-full px-5 py-2 mb-6 border-amber-500/30">
+          <span class="text-amber-400">✨</span>
+          <span class="text-[10px] font-mono font-black text-amber-400 tracking-[0.2em] uppercase">// HALL_OF_FAME • ${state.currentQuarter}</span>
+        </div>
+
+        <!-- MEGA Arabic title with multi-layer glow -->
+        <div class="relative inline-block" dir="rtl">
+          <div class="absolute inset-0 -m-12 bg-red-600 blur-3xl opacity-30 rounded-full"></div>
+          <div class="ar-ghost text-[6rem] md:text-[10rem] absolute top-0 left-0 right-0 opacity-30 select-none pointer-events-none" aria-hidden="true" style="transform:translate(-6px, 6px);">الرقم الصعب</div>
+          <h1 class="ar-mega ar-glow-pulse relative whitespace-nowrap" style="font-size:clamp(2rem, 6vw, 4rem);line-height:1.1;">الرقم الصعب</h1>
+        </div>
+
+        <h2 class="font-display font-black text-3xl md:text-5xl mt-2 tracking-tight text-white">
+          The <span class="text-gradient-red glow-text-red">Unmatched</span> Winner
+        </h2>
+        <p class="text-gray-400 text-sm mt-3 font-mono">// THIS_QUARTER'S_OFFICIAL_CHAMPION</p>
+      </div>
+
+      <div class="relative card-dark hud-corner overflow-hidden card-glow">
+        <!-- Top banner -->
+        <div class="relative gradient-red p-10 text-white text-center overflow-hidden scan-line">
+          <div class="absolute inset-0 grid-overlay opacity-30"></div>
+          <div class="absolute top-6 right-6 w-20 h-20 opacity-30 rotate-slow">
+            <img src="${VODAFONE_LOGO_URL}" alt="" class="w-full h-full" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+          </div>
+          <div class="absolute top-6 left-6 w-20 h-20 opacity-30 rotate-reverse">
+            <img src="${VODAFONE_LOGO_URL}" alt="" class="w-full h-full" onerror="this.onerror=null;this.src=VODAFONE_LOGO_FALLBACK;"/>
+          </div>
+          <div class="relative">
+            <div class="text-6xl mb-3 floating">👑</div>
+            <div class="text-[10px] font-mono tracking-[0.3em] uppercase opacity-90 mb-2">// CHAMPION_OF_THE_QUARTER</div>
+            <h2 class="font-display font-black text-3xl md:text-4xl">${state.currentQuarter}</h2>
+          </div>
+        </div>
+
+        <!-- Winner -->
+        <div class="p-12 text-center relative">
+          <div class="absolute inset-0 grid-overlay opacity-20"></div>
+          <div class="relative inline-block mb-8">
+            <div class="avatar w-44 h-44 md:w-52 md:h-52 text-6xl md:text-7xl winner-glow mx-auto" style="background:linear-gradient(135deg,${colorFromString(fullWinner.fullName)},#B30000)">
+              ${getInitials(fullWinner.fullName)}
+            </div>
+            <div class="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-4xl shadow-2xl floating">🥇</div>
+          </div>
+
+          <h2 class="font-display font-black text-5xl md:text-6xl text-white mb-3 glow-text-red">${fullWinner.fullName}</h2>
+          <div class="flex items-center justify-center gap-2 flex-wrap mb-6">
+            <span class="pill pill-red text-base px-4 py-2">${fullWinner.role}</span>
+            <span class="pill pill-gray text-base px-4 py-2">${fullWinner.team}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 max-w-2xl mx-auto mb-8 relative">
+            <div class="card-neo p-5">
+              <div class="stat-number text-5xl text-gradient-red">${count}</div>
+              <div class="text-[10px] text-gray-400 mt-1 font-mono uppercase tracking-widest">Nominations</div>
+            </div>
+            <div class="card-neo p-5">
+              <div class="stat-number text-5xl text-amber-400">#1</div>
+              <div class="text-[10px] text-gray-400 mt-1 font-mono uppercase tracking-widest">Rank</div>
+            </div>
+            <div class="card-neo p-5">
+              <div class="stat-number text-5xl text-emerald-400">★</div>
+              <div class="text-[10px] text-gray-400 mt-1 font-mono uppercase tracking-widest">Star</div>
+            </div>
+          </div>
+
+          <!-- Badge — large creative Arabic logo as certificate centerpiece -->
+          <div class="inline-block relative">
+            <div class="absolute inset-0 bg-gradient-to-br from-yellow-400 to-amber-600 blur-3xl opacity-40 rounded-3xl"></div>
+            <div class="relative card-neo px-12 py-8 mb-6 border-amber-500/40">
+              <div class="text-[10px] text-amber-400 font-black mb-3 tracking-[0.3em] uppercase font-mono">🏅 CERTIFICATE OF EXCELLENCE</div>
+              <div class="ar-mega ar-glow-pulse mb-2 whitespace-nowrap" dir="rtl" style="font-size:clamp(1.4rem, 4vw, 2.25rem);line-height:1.1;">الرقم الصعب</div>
+              <div class="flex items-center justify-center gap-2 mt-3">
+                <div class="h-px w-8 bg-amber-500/50"></div>
+                <div class="text-[10px] text-gray-400 tracking-[0.3em] uppercase font-mono">${state.currentQuarter}</div>
+                <div class="h-px w-8 bg-amber-500/50"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-gray-300 max-w-2xl mx-auto leading-relaxed mt-4 text-lg relative">
+            Congratulations <strong class="text-red-400">${fullWinner.fullName}</strong> — your colleagues recognized the unmatched impact you bring every day. You are truly <span class="ar-logo text-2xl">الرقم الصعب</span>. 🌟
+          </p>
+        </div>
+
+        <div class="p-6 text-center border-t border-white/5 flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="navigate('leaderboard')" class="btn-secondary">📊 Full Leaderboard</button>
+          <button onclick="confetti({ particleCount: 350, spread: 130, origin: { y: 0.6 }, colors:['#E60000','#FFD700','#FFFFFF']})" class="btn-primary">🎉 Celebrate!</button>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+/* ============================================================
+   VIEW: MY ACTIVITY
+   ============================================================ */
+function ViewMyActivity() {
+  if (!state.currentUser) { navigate('login'); return ''; }
+  const u = state.currentUser;
+  const myNoms = state.nominations.filter(n => n.nominatorEmail === u.email);
+  const byQuarter = {};
+  myNoms.forEach(n => {
+    if (!byQuarter[n.quarter]) byQuarter[n.quarter] = [];
+    byQuarter[n.quarter].push(n);
+  });
+
+  return `
+    ${Header()}
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid-overlay">
+      <div class="mb-8 fade-in">
+        <div class="section-divider">
+          <span class="text-[10px] font-black text-red-400 tracking-[0.3em] uppercase font-mono">// MY_HISTORY</span>
+        </div>
+        <h1 class="font-display font-black text-5xl text-white mb-2">My Activity</h1>
+        <p class="text-gray-400 font-mono">// COMPLETE_RECORD_OF_YOUR_NOMINATIONS</p>
+      </div>
+
+      ${Object.keys(byQuarter).length === 0 ? `
+        <div class="card-dark hud-corner p-12 text-center fade-in">
+          <div class="text-7xl mb-4">📭</div>
+          <h2 class="font-display font-bold text-2xl text-white mb-2">No nominations yet</h2>
+          <p class="text-gray-400 mb-6">Get started and recognize your outstanding colleagues</p>
+          <button onclick="navigate('dashboard')" class="btn-primary">Start Nominating</button>
+        </div>
+      ` : Object.entries(byQuarter).map(([quarter, noms]) => `
+        <div class="card-dark hud-corner p-6 mb-6 fade-in">
+          <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+            <div>
+              <div class="font-display font-black text-3xl text-white">${quarter}</div>
+              <div class="text-sm text-gray-400 mt-1 font-mono">// SUBMITTED_${formatDate(noms[0].submittedAt).toUpperCase()}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="pill pill-green">✓ SUBMITTED</span>
+              <span class="pill pill-red">${noms.length} NOM${noms.length>1?'S':''}</span>
+            </div>
+          </div>
+          <div class="space-y-3">
+            ${noms.map(n => {
+              const emp = state.approvedEmails.find(e => e.email === n.nomineeEmail);
+              return `
+                <div class="card-glass p-4 flex items-center gap-4">
+                  <div class="avatar" style="background:linear-gradient(135deg,${colorFromString(emp?.fullName||'?')},#B30000)">
+                    ${getInitials(emp?.fullName||'?')}
+                  </div>
+                  <div class="flex-1">
+                    <div class="font-bold text-white">${emp?.fullName || n.nomineeEmail}</div>
+                    <div class="text-xs text-gray-400 font-mono">${emp?.role || ''} • ${emp?.team || ''}</div>
+                  </div>
+                  <div class="text-xs text-gray-400 font-mono">${n.reasons.length} REASON${n.reasons.length>1?'S':''}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="mt-4 pt-4 border-t border-white/5 text-xs text-gray-500 text-center font-mono">
+            🔒 CANNOT_BE_EDITED
+          </div>
+        </div>
+      `).join('')}
+    </main>
+  `;
+}
+
+/* ============================================================
+   VIEW: ADMIN PORTAL
+   ============================================================ */
+let adminTab = 'dashboard';
+let adminSearchEmp = '';
+let adminSearchUser = '';
+let adminSearchNom = '';
+let adminFilterRole = '';
+let adminFilterTeam = '';
+let adminFilterQuarter = '';
+let bulkRegisterText = '';
+let regMethod = 'file';        // 'file' | 'paste' | 'single'
+let userImportMethod = 'file'; // 'file' | 'paste'
+let bulkUsersText = '';
+let lastImportPreview = null;  // { rows, valid, invalid, type }
+
+function ViewAdmin() {
+  if (!state.currentAdmin) { navigate('adminLogin'); return ''; }
+
+  return `
+    ${Header()}
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid-overlay">
+      <div class="flex items-center justify-between mb-6 flex-wrap gap-4 fade-in">
+        <div>
+          <div class="section-divider">
+            <span class="text-[10px] font-black text-red-400 tracking-[0.3em] uppercase font-mono">// ADMINISTRATION</span>
+          </div>
+          <h1 class="font-display font-black text-4xl text-white">Admin Portal</h1>
+          <p class="text-gray-400 text-sm mt-1 font-mono">// FULL_CONTROL_OVER_AL_RAQAM_AL_SAAB</p>
+        </div>
+        <div class="card-dark px-4 py-3 flex items-center gap-3">
+          <span class="text-[10px] font-mono font-bold text-gray-400 uppercase tracking-widest">// CURRENT_Q:</span>
+          <select class="text-sm font-black text-red-400 bg-transparent focus:outline-none cursor-pointer font-mono" onchange="state.currentQuarter=this.value; saveState(); render(); toast('Quarter changed','info');">
+            ${state.quarters.map(q=>`<option ${state.currentQuarter===q?'selected':''} class="bg-gray-900">${q}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mb-8 overflow-x-auto pb-2 no-scrollbar">
+        ${[
+          {k:'dashboard',l:'📊 DASHBOARD'},
+          {k:'employees',l:'👥 EMPLOYEES'},
+          {k:'register',l:'➕ REGISTER'},
+          {k:'users',l:'🔐 USERS'},
+          {k:'nominations',l:'⭐ NOMINATIONS'},
+          {k:'leaderboardCtrl',l:'🏆 CONTROLS'},
+          {k:'quarters',l:'📅 QUARTERS'},
+        ].map(t=>`
+          <button onclick="adminTab='${t.k}'; render();" class="tab-pill ${adminTab===t.k?'active':''}">${t.l}</button>
+        `).join('')}
+      </div>
+
+      ${adminTab==='dashboard' ? AdminDashboard() : ''}
+      ${adminTab==='employees' ? AdminEmployees() : ''}
+      ${adminTab==='register' ? AdminRegister() : ''}
+      ${adminTab==='users' ? AdminUsers() : ''}
+      ${adminTab==='nominations' ? AdminNominations() : ''}
+      ${adminTab==='leaderboardCtrl' ? AdminLeaderboardCtrl() : ''}
+      ${adminTab==='quarters' ? AdminQuarters() : ''}
+    </main>
+  `;
+}
+
+function AdminDashboard() {
+  const totalApproved = state.approvedEmails.length;
+  const totalRegistered = state.users.length;
+  const pendingReg = totalApproved - totalRegistered;
+  const totalNoms = state.nominations.filter(n => n.quarter === state.currentQuarter).length;
+  const activeParts = new Set(state.nominations.filter(n=>n.quarter===state.currentQuarter).map(n=>n.nominatorEmail)).size;
+  const participation = totalRegistered ? Math.round((activeParts/totalRegistered)*100) : 0;
+  const top10 = computeLeaderboard().slice(0, 10);
+  const recent = state.nominations.slice().reverse().slice(0, 8);
+
+  return `
+    <div class="space-y-6 fade-in">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        ${[
+          {label:'APPROVED', value:totalApproved, color:'from-red-500 to-red-700', icon:'👥'},
+          {label:'REGISTERED', value:totalRegistered, color:'from-emerald-500 to-emerald-700', icon:'✓'},
+          {label:'PENDING', value:pendingReg, color:'from-amber-500 to-orange-700', icon:'⏳'},
+          {label:'NOMINATIONS', value:totalNoms, color:'from-purple-500 to-pink-700', icon:'⭐'},
+          {label:'ACTIVE', value:activeParts, color:'from-blue-500 to-indigo-700', icon:'⚡'},
+          {label:'PARTICIPATION', value:participation+'%', color:'from-cyan-500 to-blue-700', icon:'📊'},
+        ].map((s,i)=>`
+          <div class="card-dark hud-corner p-5 hover-lift fade-in" style="animation-delay:${i*0.05}s">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center text-lg mb-3 glow-red">${s.icon}</div>
+            <div class="stat-number text-2xl text-white">${s.value}</div>
+            <div class="text-[10px] text-gray-400 mt-1 font-mono uppercase tracking-widest">${s.label}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="card-dark hud-corner p-6">
+          <h3 class="font-display font-bold text-xl text-white mb-4 flex items-center gap-2">🏆 Top 10 Nominees</h3>
+          ${top10.length === 0 ? `<div class="text-center py-12 text-gray-500 font-mono">// NO_DATA</div>` : `
+            <div class="space-y-2">
+              ${top10.map((r,i)=>`
+                <div class="flex items-center gap-3 p-3 ${i<3?'card-neo':'card-glass'} rounded-xl">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-white text-sm ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'bg-white/10'}">${r.rank}</div>
+                  <div class="avatar w-9 h-9 text-xs" style="background:linear-gradient(135deg,${colorFromString(r.fullName)},#B30000)">${getInitials(r.fullName)}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="font-bold text-sm text-white truncate">${r.fullName}</div>
+                    <div class="text-xs text-gray-400 truncate font-mono">${r.team}</div>
+                  </div>
+                  <div class="bg-red-500/10 text-red-400 px-3 py-1.5 rounded-lg font-black text-sm border border-red-500/30">${r.count}</div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <div class="card-dark hud-corner p-6">
+          <h3 class="font-display font-bold text-xl text-white mb-4 flex items-center gap-2">🕒 Recent Activity</h3>
+          ${recent.length === 0 ? `<div class="text-center py-12 text-gray-500 font-mono">// NO_ACTIVITY</div>` : `
+            <div class="space-y-2 max-h-80 overflow-y-auto pr-2">
+              ${recent.map(n=>{
+                const emp = state.approvedEmails.find(e=>e.email===n.nomineeEmail);
+                return `
+                  <div class="flex items-center gap-3 p-3 hover:bg-white/5 rounded-xl">
+                    <div class="w-2 h-2 rounded-full bg-emerald-400 pulse-red"></div>
+                    <div class="flex-1 text-sm">
+                      <span class="font-bold text-white">${n.nominatorName||'Employee'}</span>
+                      <span class="text-gray-500"> nominated </span>
+                      <span class="font-bold text-red-400">${emp?.fullName||'?'}</span>
+                    </div>
+                    <div class="text-xs text-gray-500 font-mono">${formatDateTime(n.submittedAt)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+
+      <div class="card-dark hud-corner p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">📈 Live Leaderboard</h3>
+          <button onclick="navigate('leaderboard')" class="text-sm text-red-400 font-bold hover:underline">VIEW FULL →</button>
+        </div>
+        <canvas id="adminBarChart" height="120"></canvas>
+      </div>
+    </div>
+  `;
+}
+
+function AdminEmployees() {
+  const filtered = state.approvedEmails.filter(e =>
+    !adminSearchEmp ||
+    e.fullName.toLowerCase().includes(adminSearchEmp.toLowerCase()) ||
+    e.email.toLowerCase().includes(adminSearchEmp.toLowerCase()) ||
+    e.team.toLowerCase().includes(adminSearchEmp.toLowerCase())
+  );
+
+  return `
+    <div class="card-dark hud-corner p-6 fade-in">
+      <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+        <div>
+          <h3 class="font-display font-bold text-2xl text-white flex items-center gap-2">👥 Approved Employees</h3>
+          <p class="text-sm text-gray-400 mt-1 font-mono">// WHITELIST_FOR_REGISTRATION</p>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="adminTab='register'; render();" class="btn-secondary text-sm py-2.5 px-4">📁 Bulk Import</button>
+          <button onclick="adminAddEmployee()" class="btn-primary text-sm py-2.5 px-4">+ Add Employee</button>
+        </div>
+      </div>
+      <input type="text" class="input-field mb-4" placeholder="🔍 Search by name, email, or team..." value="${adminSearchEmp}" oninput="adminSearchEmp=this.value; render();"/>
+
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>EMPLOYEE</th>
+              <th>EMAIL</th>
+              <th>ROLE</th>
+              <th>TEAM</th>
+              <th>DEPT</th>
+              <th class="text-center">ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.length === 0 ? `<tr><td colspan="6" class="text-center py-12 text-gray-500 font-mono">// NO_RESULTS</td></tr>` : filtered.map(e=>{
+              const registered = state.users.find(u=>u.email===e.email);
+              return `
+              <tr>
+                <td>
+                  <div class="flex items-center gap-3">
+                    <div class="avatar w-9 h-9 text-sm" style="background:linear-gradient(135deg,${colorFromString(e.fullName)},#B30000)">${getInitials(e.fullName)}</div>
+                    <div>
+                      <div class="font-bold text-sm text-white">${e.fullName}</div>
+                      ${registered ? '<span class="text-[10px] text-emerald-400 font-bold font-mono">✓ REGISTERED</span>' : '<span class="text-[10px] text-amber-400 font-bold font-mono">⏳ PENDING</span>'}
+                    </div>
+                  </div>
+                </td>
+                <td class="text-sm text-gray-400 font-mono">${e.email}</td>
+                <td><span class="pill ${e.role==='Retail'?'pill-blue':'pill-amber'}">${e.role}</span></td>
+                <td class="text-sm text-gray-300 font-mono">${e.team}</td>
+                <td class="text-sm text-gray-400">${e.department||'—'}</td>
+                <td class="text-center">
+                  <button onclick="deleteEmployee('${e.email}')" class="text-red-400 hover:bg-red-500/10 p-2 rounded-lg transition" title="Delete">🗑️</button>
+                </td>
+              </tr>
+            `}).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-4 text-sm text-gray-500 font-mono">// SHOWING_${filtered.length}_OF_${state.approvedEmails.length}</div>
+    </div>
+  `;
+}
+
+function AdminRegister() {
+  const total = state.approvedEmails.length;
+  const retail = state.approvedEmails.filter(e=>e.role==='Retail').length;
+  const cc = state.approvedEmails.filter(e=>e.role==='Customer Care').length;
+  const registered = state.users.length;
+
+  return `
+    <div class="space-y-6 fade-in">
+
+      <!-- ===== STATS STRIP ===== -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        ${[
+          {label:'Total Approved', value:total, color:'from-red-500 to-red-700', icon:'👥'},
+          {label:'Retail', value:retail, color:'from-blue-500 to-indigo-600', icon:'🏪'},
+          {label:'Customer Care', value:cc, color:'from-amber-500 to-orange-600', icon:'🎧'},
+          {label:'Registered', value:registered, color:'from-emerald-500 to-teal-600', icon:'✓'},
+        ].map(s=>`
+          <div class="card-dark hud-corner p-5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center text-lg mb-3 shadow-lg">${s.icon}</div>
+            <div class="stat-number text-3xl text-white">${s.value}</div>
+            <div class="text-xs text-gray-400 mt-1 font-semibold uppercase tracking-wider">${s.label}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- ===== METHOD SELECTOR (3 CLEAR OPTIONS) ===== -->
+      <div class="card-dark hud-corner p-6">
+        <div class="flex items-start justify-between mb-1 flex-wrap gap-3">
+          <div>
+            <h3 class="font-display font-black text-2xl text-white">Register Employees</h3>
+            <p class="text-sm text-gray-400 mt-1">Choose a method to add employees to the approved list</p>
+          </div>
+          ${total>0 ? `<button onclick="clearAllApproved()" class="text-xs text-red-400 hover:bg-red-500/10 px-3 py-2 rounded-lg font-bold border border-red-500/20">🗑️ Clear All</button>` : ''}
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex gap-2 mt-5 mb-6 overflow-x-auto no-scrollbar">
+          ${['file','paste','single'].map(m=>`
+            <button onclick="regMethod='${m}'; render();" class="tab-pill ${regMethod===m?'active':''} flex items-center gap-2">
+              ${m==='file'?'📁 Upload File':m==='paste'?'📋 Paste List':'➕ Add One'}
+            </button>
+          `).join('')}
+        </div>
+
+        ${regMethod==='file' ? RegisterFileUpload() : ''}
+        ${regMethod==='paste' ? RegisterPaste() : ''}
+        ${regMethod==='single' ? RegisterSingle() : ''}
+      </div>
+
+      <!-- ===== INSTRUCTIONS ===== -->
+      <div class="card-neo p-5">
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">💡</div>
+          <div class="flex-1">
+            <div class="font-bold text-white mb-2">File Format Requirements</div>
+            <div class="text-sm text-gray-300 leading-relaxed">
+              Required columns (in any order): <code class="bg-white/5 px-2 py-0.5 rounded text-red-300 text-xs">Full Name</code> ·
+              <code class="bg-white/5 px-2 py-0.5 rounded text-red-300 text-xs">Email</code> ·
+              <code class="bg-white/5 px-2 py-0.5 rounded text-red-300 text-xs">Role</code> ·
+              <code class="bg-white/5 px-2 py-0.5 rounded text-red-300 text-xs">Team</code>.
+              Optional: <code class="bg-white/5 px-2 py-0.5 rounded text-red-300 text-xs">Department</code>,
+              <code class="bg-white/5 px-2 py-0.5 rounded text-red-300 text-xs">Manager</code>,
+              <code class="bg-white/5 px-2 py-0.5 rounded text-red-300 text-xs">Mobile</code>.
+              Role must be exactly "Retail" or "Customer Care".
+            </div>
+            <button onclick="downloadTemplate('approved')" class="mt-3 text-xs text-red-400 hover:underline font-bold">⬇ Download CSV template</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function RegisterFileUpload() {
+  return `
+    <div>
+      <label for="approvedFileInput" class="block cursor-pointer">
+        <div class="border-2 border-dashed border-red-500/30 hover:border-red-500/60 rounded-3xl p-12 text-center transition-all hover:bg-red-500/5">
+          <div class="text-6xl mb-4">📁</div>
+          <div class="font-display font-bold text-2xl text-white mb-2">Drop your file here</div>
+          <div class="text-sm text-gray-400 mb-4">or click to browse — supports <strong class="text-red-400">.xlsx</strong>, <strong class="text-red-400">.xls</strong>, <strong class="text-red-400">.csv</strong></div>
+          <div class="inline-flex items-center gap-2 btn-primary py-3 px-6 pointer-events-none">📤 Choose File</div>
+        </div>
+      </label>
+      <input id="approvedFileInput" type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="handleApprovedFile(event)"/>
+      <div id="filePreview" class="mt-4"></div>
+    </div>
+  `;
+}
+
+function RegisterPaste() {
+  return `
+    <div class="space-y-4">
+      <div class="card-neo p-3 text-xs text-gray-300">
+        <strong class="text-red-400">Format:</strong> One employee per line, separated by commas:<br/>
+        <code class="text-[11px]">Full Name, email@vodafone.om, Retail, Team_Name, Department(optional)</code>
+      </div>
+      <textarea id="bulkRegArea" class="input-field font-mono text-xs" rows="10"
+        placeholder="Sara Al Lawati, sara.allawati@vodafone.om, Retail, vodafonehub, Sales&#10;Ali Al Saidi, ali.alsaidi@vodafone.om, Customer Care, WhatsApp, CC&#10;Layla Al Habsi, layla.alhabsi@vodafone.om, Retail, Avenue_Mall"
+        oninput="bulkRegisterText=this.value">${bulkRegisterText}</textarea>
+      <div class="flex gap-3">
+        <button onclick="bulkRegisterText=''; render();" class="btn-secondary flex-1">Clear</button>
+        <button onclick="processBulkRegister()" class="btn-primary flex-1">📥 Import (${(bulkRegisterText.split('\n').filter(l=>l.trim()).length)} rows)</button>
+      </div>
+    </div>
+  `;
+}
+
+function RegisterSingle() {
+  return `
+    <form onsubmit="return saveNewEmployee(event)" class="grid md:grid-cols-2 gap-4">
+      <div class="md:col-span-2"><label class="field-label">Full Name *</label><input name="fullName" class="input-field" placeholder="e.g. John Doe" required/></div>
+      <div class="md:col-span-2"><label class="field-label">Company Email *</label><input name="email" type="email" class="input-field" placeholder="john.doe@vodafone.om" required/></div>
+      <div>
+        <label class="field-label">Role *</label>
+        <select name="role" class="input-field" required id="regRole" onchange="document.getElementById('regTeamSuggest').innerHTML = generateTeamSuggestions(this.value, 'regTeam')">
+          <option value="">Select role</option>
+          <option value="Retail">Retail</option>
+          <option value="Customer Care">Customer Care</option>
+        </select>
+      </div>
+      <div><label class="field-label">Team / Location *</label><input name="team" id="regTeam" class="input-field" placeholder="Pick from suggestions below" required/></div>
+      <div class="md:col-span-2" id="regTeamSuggest"></div>
+      <div><label class="field-label">Department</label><input name="department" class="input-field" placeholder="Optional"/></div>
+      <div><label class="field-label">Manager</label><input name="manager" class="input-field" placeholder="Optional"/></div>
+      <div class="md:col-span-2"><button type="submit" class="btn-primary w-full">➕ Add Employee</button></div>
+    </form>
+  `;
+}
+
+function generateTeamSuggestions(role, targetInputId) {
+  const list = role === 'Retail' ? RETAIL_LOCATIONS : role === 'Customer Care' ? CC_TEAMS : [];
+  if (!list.length) return '';
+  return `
+    <div class="card-neo p-3">
+      <div class="text-[10px] font-mono font-black text-red-400 uppercase tracking-widest mb-2">// PICK_${role==='Retail'?'LOCATION':'TEAM'}:</div>
+      <div class="flex flex-wrap">
+        ${list.map(t => `<button type="button" onclick="document.getElementById('${targetInputId}').value='${t}'" class="badge-tag">${t}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function processBulkRegister() {
+  const lines = bulkRegisterText.split('\n').filter(l => l.trim());
+  if (!lines.length) { toast('Nothing to import','warning'); return; }
+  // Convert lines → rows for unified validation/preview
+  const rows = lines.map(line => {
+    const [fullName, email, role, team, department] = line.split(',').map(p=>p.trim());
+    return { 'Full Name': fullName, 'Email': email, 'Role': role, 'Team': team, 'Department': department };
+  });
+  const result = validateApprovedRows(rows);
+  lastImportPreview = { ...result, type: 'approved' };
+  showImportPreview();
+}
+
+function AdminUsers() {
+  const filtered = state.users.filter(u =>
+    !adminSearchUser ||
+    u.fullName.toLowerCase().includes(adminSearchUser.toLowerCase()) ||
+    u.email.toLowerCase().includes(adminSearchUser.toLowerCase())
+  );
+  const total = state.users.length;
+  const active = state.users.filter(u=>!u.disabled).length;
+  const disabled = total - active;
+
+  return `
+    <div class="space-y-6 fade-in">
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="card-dark hud-corner p-5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center text-lg mb-3 shadow-lg">🔐</div>
+          <div class="stat-number text-3xl text-white">${total}</div>
+          <div class="text-xs text-gray-400 mt-1 font-semibold uppercase tracking-wider">Total Users</div>
+        </div>
+        <div class="card-dark hud-corner p-5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-lg mb-3 shadow-lg">✓</div>
+          <div class="stat-number text-3xl text-emerald-400">${active}</div>
+          <div class="text-xs text-gray-400 mt-1 font-semibold uppercase tracking-wider">Active</div>
+        </div>
+        <div class="card-dark hud-corner p-5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center text-lg mb-3 shadow-lg">⛔</div>
+          <div class="stat-number text-3xl text-amber-400">${disabled}</div>
+          <div class="text-xs text-gray-400 mt-1 font-semibold uppercase tracking-wider">Disabled</div>
+        </div>
+      </div>
+
+      <!-- ===== BULK UPLOAD USERS ===== -->
+      <div class="card-dark hud-corner p-6">
+        <div class="flex items-start justify-between mb-4 flex-wrap gap-3">
+          <div>
+            <h3 class="font-display font-black text-xl text-white flex items-center gap-2">📥 Bulk Create Users</h3>
+            <p class="text-sm text-gray-400 mt-1">Pre-create accounts at scale. Emails must already be on the approved list.</p>
+          </div>
+          <button onclick="downloadTemplate('users')" class="text-xs text-red-400 hover:underline font-bold py-2">⬇ Download Template</button>
+        </div>
+
+        <div class="flex gap-2 mb-4 overflow-x-auto no-scrollbar">
+          ${['file','paste'].map(m=>`
+            <button onclick="userImportMethod='${m}'; render();" class="tab-pill ${userImportMethod===m?'active':''}">
+              ${m==='file'?'📁 Upload File':'📋 Paste List'}
+            </button>
+          `).join('')}
+        </div>
+
+        ${userImportMethod==='file' ? `
+          <label for="usersFileInput" class="block cursor-pointer">
+            <div class="border-2 border-dashed border-red-500/30 hover:border-red-500/60 rounded-3xl p-10 text-center transition-all hover:bg-red-500/5">
+              <div class="text-5xl mb-3">📁</div>
+              <div class="font-display font-bold text-xl text-white mb-1">Upload Users File</div>
+              <div class="text-sm text-gray-400 mb-3">CSV, XLSX, XLS supported</div>
+              <div class="inline-flex items-center gap-2 btn-primary py-2.5 px-5 pointer-events-none text-sm">📤 Choose File</div>
+            </div>
+          </label>
+          <input id="usersFileInput" type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="handleUsersFile(event)"/>
+        ` : `
+          <div class="space-y-3">
+            <div class="card-neo p-3 text-xs text-gray-300">
+              <strong class="text-red-400">Format:</strong> <code class="text-[11px]">Full Name, Email, Mobile, Password, Role, Team</code><br/>
+              Default password if blank: <code class="text-emerald-400">Welcome@2026</code>
+            </div>
+            <textarea class="input-field font-mono text-xs" rows="6"
+              placeholder="Sara Al Lawati, sara.allawati@vodafone.om, +96891234567, Welcome@2026, Retail, vodafonehub"
+              oninput="bulkUsersText=this.value">${bulkUsersText}</textarea>
+            <div class="flex gap-3">
+              <button onclick="bulkUsersText=''; render();" class="btn-secondary flex-1">Clear</button>
+              <button onclick="processBulkUsers()" class="btn-primary flex-1">📥 Import Users</button>
+            </div>
+          </div>
+        `}
+
+        <div class="mt-4 card-neo p-3 text-xs text-gray-300">
+          ⚠️ Bulk-imported users get the default password <code class="text-emerald-400">Welcome@2026</code> (or their column value). Have them change it on first login.
+        </div>
+      </div>
+
+      <!-- ===== USERS TABLE ===== -->
+      <div class="card-dark hud-corner p-6">
+        <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+          <div>
+            <h3 class="font-display font-bold text-2xl text-white flex items-center gap-2">🔐 All Users</h3>
+            <p class="text-sm text-gray-400 mt-1">Manage accounts, reset passwords, disable, or delete</p>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            ${total>0 ? `<button onclick="clearAllUsers()" class="text-xs text-red-400 hover:bg-red-500/10 px-3 py-2 rounded-lg font-bold border border-red-500/20">🗑️ Clear All</button>` : ''}
+            <button onclick="exportUsersToExcel()" class="btn-secondary text-sm py-2.5 px-4">📤 Export CSV</button>
+          </div>
+        </div>
+        <input type="text" class="input-field mb-4" placeholder="🔍 Search by name or email..." value="${adminSearchUser}" oninput="adminSearchUser=this.value; render();"/>
+        ${filtered.length === 0 ? `
+          <div class="text-center py-20">
+            <div class="text-6xl mb-4 opacity-30">👥</div>
+            <div class="font-display font-bold text-xl text-white mb-2">No registered users yet</div>
+            <p class="text-gray-400 text-sm">Users will appear here once they sign up, or use Bulk Create above.</p>
+          </div>
+        ` : `
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Mobile</th>
+                  <th>Role</th>
+                  <th>Team</th>
+                  <th>Registered</th>
+                  <th>Status</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map(u=>`
+                  <tr>
+                    <td>
+                      <div class="flex items-center gap-3">
+                        <div class="avatar w-9 h-9 text-sm" style="background:linear-gradient(135deg,${colorFromString(u.fullName)},#B30000)">${getInitials(u.fullName)}</div>
+                        <div>
+                          <div class="font-bold text-sm text-white">${u.fullName}</div>
+                          <div class="text-xs text-gray-400">${u.email}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-sm text-gray-400">${u.mobile}</td>
+                    <td><span class="pill ${u.role==='Retail'?'pill-blue':'pill-amber'}">${u.role}</span></td>
+                    <td class="text-sm text-gray-300">${u.team||'—'}</td>
+                    <td class="text-xs text-gray-500">${formatDate(u.registeredAt)}</td>
+                    <td>${u.disabled ? '<span class="pill pill-red">Disabled</span>' : '<span class="pill pill-green">Active</span>'}</td>
+                    <td class="text-center whitespace-nowrap">
+                      <button onclick="viewUserProfile('${u.email}')" class="p-2 hover:bg-white/10 rounded-lg" title="View">👁️</button>
+                      <button onclick="resetUserPassword('${u.email}')" class="p-2 hover:bg-white/10 rounded-lg" title="Reset password">🔑</button>
+                      <button onclick="toggleUserDisabled('${u.email}')" class="p-2 hover:bg-white/10 rounded-lg" title="${u.disabled?'Enable':'Disable'}">${u.disabled?'✓':'⛔'}</button>
+                      <button onclick="deleteUser('${u.email}')" class="p-2 hover:bg-red-500/10 rounded-lg text-red-400" title="Delete">🗑️</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="text-sm text-gray-500 mt-4">Showing ${filtered.length} of ${total} users</div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function AdminNominations() {
+  let filtered = state.nominations.slice().reverse();
+  if (adminSearchNom) {
+    const q = adminSearchNom.toLowerCase();
+    filtered = filtered.filter(n => {
+      const emp = state.approvedEmails.find(e=>e.email===n.nomineeEmail);
+      return (n.nominatorName||'').toLowerCase().includes(q) ||
+             (n.nominatorEmail||'').toLowerCase().includes(q) ||
+             (emp?.fullName||'').toLowerCase().includes(q);
+    });
+  }
+  if (adminFilterRole) filtered = filtered.filter(n => {
+    const emp = state.approvedEmails.find(e=>e.email===n.nomineeEmail);
+    return emp && emp.role === adminFilterRole;
+  });
+  if (adminFilterTeam) filtered = filtered.filter(n => {
+    const emp = state.approvedEmails.find(e=>e.email===n.nomineeEmail);
+    return emp && emp.team === adminFilterTeam;
+  });
+  if (adminFilterQuarter) filtered = filtered.filter(n => n.quarter === adminFilterQuarter);
+  const allTeams = [...new Set(state.approvedEmails.map(e=>e.team))].sort();
+
+  return `
+    <div class="card-dark hud-corner p-6 fade-in">
+      <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+        <div>
+          <h3 class="font-display font-bold text-2xl text-white flex items-center gap-2">⭐ All Nominations</h3>
+          <p class="text-sm text-gray-400 mt-1 font-mono">// SEARCH_FILTER_EXPORT</p>
+        </div>
+        <button onclick="exportNominationsToExcel()" class="btn-secondary text-sm py-2.5 px-4">📤 EXPORT</button>
+      </div>
+      <div class="grid md:grid-cols-4 gap-3 mb-5">
+        <input type="text" class="input-field" placeholder="🔍 Search..." value="${adminSearchNom}" oninput="adminSearchNom=this.value; render();"/>
+        <select class="input-field" onchange="adminFilterRole=this.value; render();">
+          <option value="">ALL ROLES</option>
+          <option value="Retail" ${adminFilterRole==='Retail'?'selected':''}>Retail</option>
+          <option value="Customer Care" ${adminFilterRole==='Customer Care'?'selected':''}>Customer Care</option>
+        </select>
+        <select class="input-field" onchange="adminFilterTeam=this.value; render();">
+          <option value="">ALL TEAMS</option>
+          ${allTeams.map(t=>`<option value="${t}" ${adminFilterTeam===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+        <select class="input-field" onchange="adminFilterQuarter=this.value; render();">
+          <option value="">ALL QUARTERS</option>
+          ${state.quarters.map(q=>`<option value="${q}" ${adminFilterQuarter===q?'selected':''}>${q}</option>`).join('')}
+        </select>
+      </div>
+
+      ${filtered.length === 0 ? `<div class="text-center py-16 text-gray-500 font-mono">// NO_MATCHES</div>` : `
+        <div class="overflow-x-auto">
+          <table class="data-table text-sm">
+            <thead><tr><th>NOMINATOR</th><th>NOMINEE</th><th>REASONS</th><th>QUARTER</th><th>DATE</th></tr></thead>
+            <tbody>
+              ${filtered.slice(0, 50).map(n=>{
+                const emp = state.approvedEmails.find(e=>e.email===n.nomineeEmail);
+                return `
+                  <tr>
+                    <td>
+                      <div class="font-bold text-white">${n.nominatorName||'—'}</div>
+                      <div class="text-xs text-gray-500 font-mono">${n.nominatorEmail}</div>
+                    </td>
+                    <td>
+                      <div class="font-bold text-red-400">${emp?.fullName||n.nomineeEmail}</div>
+                      <div class="text-xs text-gray-500 font-mono">${emp?.team||''}</div>
+                    </td>
+                    <td><div class="flex flex-wrap gap-1">${n.reasons.slice(0,3).map(r=>`<span class="pill pill-red text-[9px]">${r}</span>`).join('')}${n.reasons.length>3?`<span class="text-xs text-gray-500">+${n.reasons.length-3}</span>`:''}</div></td>
+                    <td><span class="pill pill-gray text-[10px]">${n.quarter}</span></td>
+                    <td class="text-xs text-gray-500 font-mono">${formatDateTime(n.submittedAt)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="text-sm text-gray-500 mt-4 font-mono">// SHOWING_${Math.min(filtered.length, 50)}_OF_${filtered.length}</div>
+      `}
+    </div>
+  `;
+}
+
+function AdminLeaderboardCtrl() {
+  const top = computeLeaderboard()[0];
+  return `
+    <div class="grid md:grid-cols-2 gap-6 fade-in">
+      <div class="card-dark hud-corner p-6">
+        <h3 class="font-display font-bold text-2xl text-white mb-5 flex items-center gap-2">⚙️ Controls</h3>
+        <div class="space-y-3">
+          <button onclick="refreshLeaderboard()" class="w-full btn-secondary py-4 text-left flex items-center justify-between">
+            <span class="font-bold">🔄 Refresh Leaderboard</span>
+            <span class="text-xs text-gray-400 font-mono">RECOMPUTE</span>
+          </button>
+          <button onclick="toggleLock()" class="w-full btn-secondary py-4 text-left flex items-center justify-between">
+            <span class="font-bold">${state.leaderboardLocked?'🔓 Unlock':'🔒 Lock'} Leaderboard</span>
+            <span class="text-xs ${state.leaderboardLocked?'text-amber-400 font-bold font-mono':'text-emerald-400 font-bold font-mono'}">${state.leaderboardLocked?'LOCKED':'OPEN'}</span>
+          </button>
+          <button onclick="publishWinner()" class="w-full btn-primary py-4 text-left flex items-center justify-between">
+            <span class="font-bold">🏆 Publish Winner</span>
+            <span class="text-xs opacity-90 font-mono">${top?top.fullName:'NO_WINNER'}</span>
+          </button>
+          <button onclick="resetQuarter()" class="w-full bg-red-500/10 text-red-400 border-2 border-red-500/30 hover:bg-red-500/20 py-4 px-6 rounded-2xl font-bold text-left flex items-center justify-between transition">
+            <span>🔁 Reset Quarter</span>
+            <span class="text-xs font-mono">DANGER</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-dark hud-corner p-6">
+        <h3 class="font-display font-bold text-2xl text-white mb-5 flex items-center gap-2">📈 Preview</h3>
+        ${top ? `
+          <div class="text-center py-6 card-neo rounded-3xl">
+            <div class="avatar w-24 h-24 text-3xl mx-auto mb-4 winner-glow" style="background:linear-gradient(135deg,${colorFromString(top.fullName)},#B30000)">
+              ${getInitials(top.fullName)}
+            </div>
+            <div class="text-[10px] text-gray-400 font-mono uppercase tracking-widest mb-1">// CURRENT_LEADER</div>
+            <div class="font-display font-black text-2xl text-white">${top.fullName}</div>
+            <div class="text-sm text-gray-400 mt-1 font-mono">${top.team}</div>
+            <div class="stat-number text-5xl text-gradient-red mt-4">${top.count}<span class="text-base font-normal text-gray-500"> noms</span></div>
+          </div>
+        ` : `<div class="text-center py-12 text-gray-500 font-mono">// NO_DATA</div>`}
+        ${state.publishedWinner ? `
+          <div class="mt-4 card-neo p-3 text-sm text-emerald-400 text-center font-bold border-emerald-500/30">
+            ✓ PUBLISHED: <strong>${state.publishedWinner.fullName}</strong>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function AdminQuarters() {
+  return `
+    <div class="card-dark hud-corner p-6 fade-in">
+      <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+        <div>
+          <h3 class="font-display font-bold text-2xl text-white flex items-center gap-2">📅 Quarter Management</h3>
+          <p class="text-sm text-gray-400 mt-1 font-mono">// EACH_QUARTER_HAS_OWN_LEADERBOARD</p>
+        </div>
+        <button onclick="addQuarter()" class="btn-primary text-sm py-2.5 px-4">+ ADD</button>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+        ${state.quarters.map(q=>{
+          const count = state.nominations.filter(n=>n.quarter===q).length;
+          const isCurrent = q === state.currentQuarter;
+          return `
+            <div class="rounded-3xl p-6 ${isCurrent?'gradient-red text-white glow-red-strong':'card-glass border border-white/10'}">
+              <div class="font-display font-black text-3xl mb-2 ${isCurrent?'text-white':'text-white'}">${q}</div>
+              <div class="text-sm ${isCurrent?'opacity-90':'text-gray-400'} mb-4 font-mono">${count} NOMINATIONS</div>
+              ${isCurrent ? `
+                <span class="text-xs bg-white/20 backdrop-blur px-3 py-1.5 rounded-lg font-bold font-mono">⚡ ACTIVE</span>
+              ` : `
+                <button onclick="setCurrentQuarter('${q}')" class="text-xs text-red-400 font-bold hover:underline font-mono">→ ACTIVATE</button>
+              `}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderAdminCharts() {
+  if (adminTab !== 'dashboard') return;
+  const top10 = computeLeaderboard().slice(0, 10);
+  if (!top10.length) return;
+  Chart.defaults.color = '#9CA3AF';
+  const ctx = document.getElementById('adminBarChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: top10.map(r => r.fullName),
+        datasets: [{
+          data: top10.map(r => r.count),
+          backgroundColor: top10.map((_,i)=>i===0?'#FF1A1A':i===1?'#E60000':i===2?'#B30000':'rgba(230,0,0,0.4)'),
+          borderRadius: 10,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x:{ ticks:{ font:{ family:'Inter', size:11, weight:600 }, color:'#E5E7EB' }, grid:{ color:'rgba(255,255,255,0.05)' } },
+          y:{ ticks:{ font:{ family:'JetBrains Mono' }, color:'#9CA3AF' }, grid:{ color:'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+}
+
+/* ============================================================
+   ADMIN ACTIONS
+   ============================================================ */
+function adminAddEmployee() {
+  modal(`
+    <div class="p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 gradient-red rounded-2xl flex items-center justify-center text-2xl glow-red">+</div>
+        <div>
+          <h2 class="font-display font-black text-2xl text-white">Add Approved Employee</h2>
+          <p class="text-sm text-gray-400 font-mono">// WHITELIST_ADDITION</p>
+        </div>
+      </div>
+      <form onsubmit="return saveNewEmployee(event)" class="space-y-4">
+        <div><label class="field-label">// Full Name *</label><input name="fullName" class="input-field" required/></div>
+        <div><label class="field-label">// Email *</label><input name="email" type="email" class="input-field" required/></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="field-label">// Role *</label>
+            <select name="role" class="input-field" required>
+              <option value="">Select</option>
+              <option value="Retail">Retail</option>
+              <option value="Customer Care">Customer Care</option>
+            </select>
+          </div>
+          <div><label class="field-label">// Team *</label><input name="team" class="input-field" required/></div>
+        </div>
+        <div><label class="field-label">// Department</label><input name="department" class="input-field"/></div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+          <button type="submit" class="btn-primary flex-1">Save</button>
+        </div>
+      </form>
+    </div>
+  `);
+}
+
+function saveNewEmployee(e) {
+  e.preventDefault();
+  const f = e.target;
+  const email = f.email.value.trim().toLowerCase();
+  if (state.approvedEmails.find(x=>x.email===email)) { toast('Email exists','error'); return false; }
+  state.approvedEmails.push({
+    fullName: f.fullName.value.trim(),
+    email,
+    role: f.role.value,
+    team: f.team.value.trim(),
+    department: f.department.value.trim(),
+  });
+  saveState();
+  closeModal();
+  toast('✓ Employee added','success');
+  f.reset();
+  render();
+  return false;
+}
+
+function deleteEmployee(email) {
+  modal(`
+    <div class="p-8 text-center">
+      <div class="text-6xl mb-4">⚠️</div>
+      <h2 class="font-display font-black text-2xl text-white mb-3">Confirm Delete</h2>
+      <p class="text-gray-400 mb-6 font-mono text-sm">// EMPLOYEE_WILL_BE_REMOVED</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+        <button onclick="confirmDeleteEmployee('${email}')" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3.5 rounded-2xl font-bold flex-1 transition">Delete</button>
+      </div>
+    </div>
+  `);
+}
+function confirmDeleteEmployee(email) {
+  state.approvedEmails = state.approvedEmails.filter(e => e.email !== email);
+  saveState();
+  closeModal();
+  toast('Deleted','info');
+  render();
+}
+
+/* ============================================================
+   REAL FILE UPLOAD — SheetJS-powered CSV / XLSX / XLS parser
+   ============================================================ */
+function handleApprovedFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  parseSpreadsheetFile(file, (rows) => {
+    const result = validateApprovedRows(rows);
+    lastImportPreview = { ...result, type: 'approved' };
+    showImportPreview();
+  });
+}
+
+function handleUsersFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  parseSpreadsheetFile(file, (rows) => {
+    const result = validateUserRows(rows);
+    lastImportPreview = { ...result, type: 'users' };
+    showImportPreview();
+  });
+}
+
+function parseSpreadsheetFile(file, callback) {
+  const reader = new FileReader();
+  const isCSV = file.name.toLowerCase().endsWith('.csv');
+  reader.onload = (e) => {
+    try {
+      let rows = [];
+      if (typeof XLSX !== 'undefined') {
+        const data = isCSV ? e.target.result : new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: isCSV ? 'string' : 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      } else if (isCSV) {
+        // Fallback simple CSV parse
+        const lines = e.target.result.split(/\r?\n/).filter(l=>l.trim());
+        if (lines.length < 2) { toast('Empty file','error'); return; }
+        const headers = lines[0].split(',').map(h=>h.trim());
+        rows = lines.slice(1).map(line => {
+          const cells = line.split(',').map(c=>c.trim().replace(/^"|"$/g,''));
+          const obj = {};
+          headers.forEach((h,i) => obj[h] = cells[i] || '');
+          return obj;
+        });
+      } else {
+        toast('XLSX library not loaded — use CSV instead','error');
+        return;
+      }
+      callback(rows);
+    } catch(err) {
+      console.error(err);
+      toast('Could not read file: ' + err.message, 'error');
+    }
+  };
+  if (isCSV) reader.readAsText(file);
+  else reader.readAsArrayBuffer(file);
+}
+
+function normKey(key) {
+  return String(key||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+function getField(row, ...candidates) {
+  for (const key in row) {
+    const k = normKey(key);
+    for (const c of candidates) {
+      if (k === normKey(c)) return String(row[key]||'').trim();
+    }
+  }
+  return '';
+}
+
+function validateApprovedRows(rows) {
+  const valid = [], invalid = [];
+  rows.forEach((row, idx) => {
+    const fullName = getField(row, 'fullname','name','employeename');
+    const email = getField(row, 'email','companyemail','mail').toLowerCase();
+    let role = getField(row, 'role','function','department type');
+    const team = getField(row, 'team','location','teamlocation','branch','outlet');
+    const department = getField(row, 'department','dept');
+    const manager = getField(row, 'manager');
+
+    // Normalize role variants
+    const r = role.toLowerCase();
+    if (r.includes('retail')) role = 'Retail';
+    else if (r.includes('care') || r.includes('cc') || r.includes('customer')) role = 'Customer Care';
+
+    const errors = [];
+    if (!fullName) errors.push('missing name');
+    if (!email || !validateEmail(email)) errors.push('invalid email');
+    if (!['Retail','Customer Care'].includes(role)) errors.push('role must be Retail or Customer Care');
+    if (!team) errors.push('missing team');
+    if (state.approvedEmails.find(x=>x.email===email)) errors.push('already exists');
+
+    if (errors.length === 0) {
+      valid.push({ fullName, email, role, team, department, manager });
+    } else {
+      invalid.push({ row: idx+2, name: fullName||'(blank)', email: email||'(blank)', errors });
+    }
+  });
+  return { valid, invalid, totalRows: rows.length };
+}
+
+function validateUserRows(rows) {
+  const valid = [], invalid = [];
+  rows.forEach((row, idx) => {
+    const fullName = getField(row, 'fullname','name');
+    const email = getField(row, 'email','companyemail').toLowerCase();
+    const mobile = getField(row, 'mobile','phone');
+    let password = getField(row, 'password','pass');
+    let role = getField(row, 'role','function');
+    const team = getField(row, 'team','location');
+
+    const r = role.toLowerCase();
+    if (r.includes('retail')) role = 'Retail';
+    else if (r.includes('care') || r.includes('cc')) role = 'Customer Care';
+
+    if (!password) password = 'Welcome@2026';  // default password for bulk
+
+    const errors = [];
+    if (!fullName) errors.push('missing name');
+    if (!email || !validateEmail(email)) errors.push('invalid email');
+    if (!mobile) errors.push('missing mobile');
+    if (!['Retail','Customer Care'].includes(role)) errors.push('invalid role');
+    if (!team) errors.push('missing team');
+    if (state.users.find(u=>u.email===email)) errors.push('user already exists');
+    if (!state.approvedEmails.find(e=>e.email===email)) errors.push('email not in approved list');
+
+    if (errors.length === 0) {
+      valid.push({ fullName, email, mobile, password, role, team, department:'', registeredAt:new Date().toISOString(), disabled:false });
+    } else {
+      invalid.push({ row: idx+2, name: fullName||'(blank)', email: email||'(blank)', errors });
+    }
+  });
+  return { valid, invalid, totalRows: rows.length };
+}
+
+function showImportPreview() {
+  if (!lastImportPreview) return;
+  const { valid, invalid, totalRows, type } = lastImportPreview;
+  modal(`
+    <div class="p-8">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-12 h-12 gradient-red rounded-2xl flex items-center justify-center text-2xl glow-red">📊</div>
+        <div>
+          <h2 class="font-display font-black text-2xl text-white">Import Preview</h2>
+          <p class="text-sm text-gray-400">${totalRows} total rows analyzed</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mb-5">
+        <div class="card-neo p-4">
+          <div class="text-xs text-gray-400 font-bold uppercase tracking-wider">Total</div>
+          <div class="stat-number text-3xl text-white">${totalRows}</div>
+        </div>
+        <div class="card-neo p-4 ${valid.length?'shadow-inset-red':''}">
+          <div class="text-xs text-emerald-400 font-bold uppercase tracking-wider">✓ Valid</div>
+          <div class="stat-number text-3xl text-emerald-400">${valid.length}</div>
+        </div>
+        <div class="card-neo p-4">
+          <div class="text-xs text-red-400 font-bold uppercase tracking-wider">✗ Invalid</div>
+          <div class="stat-number text-3xl text-red-400">${invalid.length}</div>
+        </div>
+      </div>
+
+      ${valid.length ? `
+        <div class="mb-4">
+          <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">Will Import (${valid.length})</div>
+          <div class="max-h-40 overflow-y-auto card-neo p-3 space-y-1">
+            ${valid.slice(0,20).map(v=>`<div class="text-xs text-gray-300 flex justify-between"><span class="font-semibold text-white">${v.fullName}</span><span class="text-gray-500">${v.email}</span></div>`).join('')}
+            ${valid.length>20 ? `<div class="text-xs text-gray-500 text-center pt-2">... +${valid.length-20} more</div>` : ''}
+          </div>
+        </div>
+      ` : ''}
+
+      ${invalid.length ? `
+        <div class="mb-4">
+          <div class="text-xs font-bold text-red-400 uppercase tracking-wider mb-2">Will Skip (${invalid.length})</div>
+          <div class="max-h-40 overflow-y-auto card-neo p-3 space-y-1">
+            ${invalid.slice(0,10).map(v=>`<div class="text-xs"><span class="text-gray-300 font-semibold">Row ${v.row}: ${v.name}</span> <span class="text-red-400">— ${v.errors.join(', ')}</span></div>`).join('')}
+            ${invalid.length>10 ? `<div class="text-xs text-gray-500 text-center pt-2">... +${invalid.length-10} more</div>` : ''}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="flex gap-3 mt-6">
+        <button onclick="lastImportPreview=null; closeModal();" class="btn-secondary flex-1">Cancel</button>
+        ${valid.length ? `<button onclick="confirmImport()" class="btn-primary flex-1">✓ Import ${valid.length} Record${valid.length>1?'s':''}</button>` : ''}
+      </div>
+    </div>
+  `);
+}
+
+function confirmImport() {
+  if (!lastImportPreview) return;
+  const { valid, type } = lastImportPreview;
+  if (type === 'approved') {
+    state.approvedEmails.push(...valid);
+    toast(`✓ Imported ${valid.length} approved employees`,'success');
+  } else if (type === 'users') {
+    state.users.push(...valid);
+    toast(`✓ Imported ${valid.length} users (default password: Welcome@2026)`,'success');
+  }
+  saveState();
+  lastImportPreview = null;
+  // reset input
+  const inputs = document.querySelectorAll('input[type=file]');
+  inputs.forEach(i => i.value = '');
+  closeModal();
+  render();
+}
+
+function downloadTemplate(type) {
+  let csv;
+  if (type === 'approved') {
+    csv = 'Full Name,Email,Role,Team,Department,Manager\n' +
+      'John Doe,john.doe@vodafone.om,Retail,vodafonehub,Sales,Manager Name\n' +
+      'Jane Smith,jane.smith@vodafone.om,Customer Care,WhatsApp,CC,Manager Name';
+  } else {
+    csv = 'Full Name,Email,Mobile,Password,Role,Team\n' +
+      'John Doe,john.doe@vodafone.om,+96891234567,Welcome@2026,Retail,vodafonehub\n' +
+      'Jane Smith,jane.smith@vodafone.om,+96891234568,Welcome@2026,Customer Care,WhatsApp';
+  }
+  downloadCSV(csv, type==='approved' ? 'approved_employees_template.csv' : 'users_template.csv');
+  toast('✓ Template downloaded','success');
+}
+
+function clearAllApproved() {
+  modal(`
+    <div class="p-8 text-center">
+      <div class="text-6xl mb-4">⚠️</div>
+      <h2 class="font-display font-black text-2xl text-white mb-3">Clear All Approved Employees?</h2>
+      <p class="text-gray-400 mb-6">This will remove all <strong class="text-red-400">${state.approvedEmails.length}</strong> approved emails. Existing registered users will remain.</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+        <button onclick="state.approvedEmails=[]; saveState(); closeModal(); toast('Cleared','info'); render();" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3.5 rounded-2xl font-bold flex-1">Clear All</button>
+      </div>
+    </div>
+  `);
+}
+
+function clearAllUsers() {
+  modal(`
+    <div class="p-8 text-center">
+      <div class="text-6xl mb-4">⚠️</div>
+      <h2 class="font-display font-black text-2xl text-white mb-3">Clear All Users?</h2>
+      <p class="text-gray-400 mb-6">This will delete all <strong class="text-red-400">${state.users.length}</strong> registered user accounts. The approved-email list will remain.</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+        <button onclick="state.users=[]; saveState(); closeModal(); toast('Cleared','info'); render();" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3.5 rounded-2xl font-bold flex-1">Clear All</button>
+      </div>
+    </div>
+  `);
+}
+
+function processBulkUsers() {
+  const lines = bulkUsersText.split('\n').filter(l=>l.trim());
+  if (!lines.length) { toast('Nothing to import','warning'); return; }
+  // Convert to rows array using header guess
+  const rows = lines.map(line => {
+    const [fullName, email, mobile, password, role, team] = line.split(',').map(p=>p.trim());
+    return { 'Full Name':fullName, 'Email':email, 'Mobile':mobile, 'Password':password, 'Role':role, 'Team':team };
+  });
+  const result = validateUserRows(rows);
+  lastImportPreview = { ...result, type: 'users' };
+  showImportPreview();
+}
+
+// Sheets import (kept simple — read public CSV-export URL)
+function adminImportSheets() {
+  modal(`
+    <div class="p-8">
+      <div class="text-center mb-6">
+        <div class="text-6xl mb-3">📊</div>
+        <h2 class="font-display font-black text-2xl text-white">Import from Google Sheets</h2>
+        <p class="text-sm text-gray-400 mt-2">Paste a <strong>published-to-web CSV URL</strong> from your Google Sheet</p>
+      </div>
+      <input id="sheetsUrl" class="input-field mb-2" placeholder="https://docs.google.com/spreadsheets/.../pub?output=csv"/>
+      <p class="text-xs text-gray-500 mb-4">File → Share → Publish to web → CSV → copy URL</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+        <button onclick="fetchSheetsCSV()" class="btn-primary flex-1">Fetch & Import</button>
+      </div>
+    </div>
+  `);
+}
+
+function fetchSheetsCSV() {
+  const url = document.getElementById('sheetsUrl').value.trim();
+  if (!url) { toast('Paste a URL','error'); return; }
+  toast('Fetching...','info');
+  fetch(url).then(r => r.text()).then(text => {
+    if (typeof XLSX !== 'undefined') {
+      const wb = XLSX.read(text, { type: 'string' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      const result = validateApprovedRows(rows);
+      lastImportPreview = { ...result, type: 'approved' };
+      showImportPreview();
+    }
+  }).catch(err => {
+    toast('Could not fetch — ensure sheet is published','error');
+  });
+}
+
+function exportUsersToExcel() {
+  let csv = 'Full Name,Email,Mobile,Role,Team,Registered At,Status\n';
+  state.users.forEach(u => {
+    csv += `"${u.fullName}","${u.email}","${u.mobile}","${u.role}","${u.team}","${u.registeredAt}","${u.disabled?'Disabled':'Active'}"\n`;
+  });
+  downloadCSV(csv, 'users.csv');
+  toast('✓ Users exported','success');
+}
+function exportNominationsToExcel() {
+  let csv = 'Nominator,Email,Nominee,Email,Reasons,Comment,Quarter,Submitted\n';
+  state.nominations.forEach(n => {
+    const emp = state.approvedEmails.find(e=>e.email===n.nomineeEmail);
+    csv += `"${n.nominatorName||''}","${n.nominatorEmail}","${emp?.fullName||''}","${n.nomineeEmail}","${n.reasons.join('; ')}","${(n.comment||'').replace(/"/g,'""')}","${n.quarter}","${n.submittedAt}"\n`;
+  });
+  downloadCSV(csv, 'nominations.csv');
+  toast('✓ Exported','success');
+}
+function downloadCSV(content, filename) {
+  const blob = new Blob(["\ufeff"+content], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function viewUserProfile(email) {
+  const u = state.users.find(x=>x.email===email);
+  if (!u) return;
+  const myNoms = state.nominations.filter(n=>n.nominatorEmail===email);
+  modal(`
+    <div class="p-8">
+      <div class="text-center mb-6">
+        <div class="avatar w-28 h-28 text-4xl mx-auto mb-4 glow-red" style="background:linear-gradient(135deg,${colorFromString(u.fullName)},#B30000)">${getInitials(u.fullName)}</div>
+        <h2 class="font-display font-black text-2xl text-white">${u.fullName}</h2>
+        <p class="text-gray-400 font-mono">${u.email}</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div class="card-neo p-3"><div class="text-[10px] text-gray-400 font-mono uppercase tracking-widest">// ROLE</div><div class="font-bold mt-1 text-white">${u.role}</div></div>
+        <div class="card-neo p-3"><div class="text-[10px] text-gray-400 font-mono uppercase tracking-widest">// TEAM</div><div class="font-bold mt-1 text-white">${u.team}</div></div>
+        <div class="card-neo p-3"><div class="text-[10px] text-gray-400 font-mono uppercase tracking-widest">// MOBILE</div><div class="font-bold mt-1 text-white">${u.mobile}</div></div>
+        <div class="card-neo p-3"><div class="text-[10px] text-gray-400 font-mono uppercase tracking-widest">// REGISTERED</div><div class="font-bold mt-1 text-white">${formatDate(u.registeredAt)}</div></div>
+        <div class="card-neo p-3 col-span-2"><div class="text-[10px] text-gray-400 font-mono uppercase tracking-widest">// NOMINATIONS</div><div class="stat-number text-3xl text-gradient-red mt-1">${myNoms.length}</div></div>
+      </div>
+      <button onclick="closeModal()" class="btn-primary w-full mt-6">Close</button>
+    </div>
+  `);
+}
+
+function resetUserPassword(email) {
+  const u = state.users.find(x=>x.email===email);
+  if (u) {
+    u.password = 'temp123';
+    saveState();
+    toast(`✓ Password reset for ${u.fullName}`,'success');
+  }
+}
+function toggleUserDisabled(email) {
+  const u = state.users.find(x=>x.email===email);
+  if (u) {
+    u.disabled = !u.disabled;
+    saveState();
+    toast(u.disabled?`${u.fullName} disabled`:`${u.fullName} enabled`,'info');
+    render();
+  }
+}
+function deleteUser(email) {
+  modal(`
+    <div class="p-8 text-center">
+      <div class="text-6xl mb-4">⚠️</div>
+      <h2 class="font-display font-black text-2xl text-white mb-3">Delete User</h2>
+      <p class="text-gray-400 mb-6 font-mono text-sm">// USER_ACCOUNT_WILL_BE_DELETED</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+        <button onclick="confirmDeleteUser('${email}')" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3.5 rounded-2xl font-bold flex-1 transition">Delete</button>
+      </div>
+    </div>
+  `);
+}
+function confirmDeleteUser(email) {
+  state.users = state.users.filter(u=>u.email!==email);
+  saveState();
+  closeModal();
+  toast('Deleted','info');
+  render();
+}
+
+function refreshLeaderboard() { toast('🔄 Refreshed','success'); render(); }
+function toggleLock() {
+  state.leaderboardLocked = !state.leaderboardLocked;
+  saveState();
+  toast(state.leaderboardLocked?'🔒 Locked':'🔓 Unlocked','info');
+  render();
+}
+function publishWinner() {
+  const top = computeLeaderboard()[0];
+  if (!top) { toast('No winner','warning'); return; }
+  state.publishedWinner = top;
+  saveState();
+  toast(`🏆 Winner: ${top.fullName}`,'success');
+  confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }});
+  render();
+}
+function resetQuarter() {
+  modal(`
+    <div class="p-8 text-center">
+      <div class="text-6xl mb-4">⚠️</div>
+      <h2 class="font-display font-black text-2xl text-red-400 mb-3">Reset Quarter</h2>
+      <p class="text-gray-400 mb-2 font-mono text-sm">// WILL_DELETE_ALL_NOMINATIONS_FOR:</p>
+      <p class="font-display font-black text-red-400 text-3xl mb-6">${state.currentQuarter}</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+        <button onclick="confirmResetQuarter()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3.5 rounded-2xl font-bold flex-1 transition">Confirm</button>
+      </div>
+    </div>
+  `);
+}
+function confirmResetQuarter() {
+  state.nominations = state.nominations.filter(n => n.quarter !== state.currentQuarter);
+  state.publishedWinner = null;
+  state.leaderboardLocked = false;
+  saveState();
+  closeModal();
+  toast('✓ Reset','success');
+  render();
+}
+function addQuarter() {
+  modal(`
+    <div class="p-8">
+      <h2 class="font-display font-black text-2xl text-white mb-4">Add Quarter</h2>
+      <input id="newQ" class="input-field mb-4" placeholder="e.g. Q1 2027"/>
+      <div class="flex gap-3">
+        <button onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+        <button onclick="saveQuarter()" class="btn-primary flex-1">Save</button>
+      </div>
+    </div>
+  `);
+}
+function saveQuarter() {
+  const v = document.getElementById('newQ').value.trim();
+  if (v && !state.quarters.includes(v)) {
+    state.quarters.push(v);
+    saveState();
+    closeModal();
+    toast('✓ Quarter added','success');
+    render();
+  }
+}
+function setCurrentQuarter(q) {
+  state.currentQuarter = q;
+  saveState();
+  toast(`✓ ${q}`,'success');
+  render();
+}
+
+/* ============================================================
+   MAIN RENDER
+   ============================================================ */
+function render() {
+  const views = {
+    landing: ViewLanding,
+    signup: ViewSignup,
+    login: ViewLogin,
+    adminLogin: ViewAdminLogin,
+    dashboard: ViewDashboard,
+    leaderboard: ViewLeaderboard,
+    winner: ViewWinner,
+    myActivity: ViewMyActivity,
+    admin: ViewAdmin,
+  };
+  const view = views[currentView] || ViewLanding;
+  document.getElementById('app').innerHTML = view();
+  if (currentView === 'leaderboard') setTimeout(renderLeaderboardCharts, 100);
+  if (currentView === 'admin' && adminTab === 'dashboard') setTimeout(renderAdminCharts, 100);
+  // Refresh sync indicator after each render (since header is re-injected)
+  setTimeout(updateSyncIndicator, 0);
+}
+
+// ============== BOOTSTRAP ==============
+// 1. Show UI immediately with whatever local state we have
+// 2. Pull from cloud and re-render
+// 3. Start polling for live updates
+(async function bootstrap() {
+  render();
+  const ok = await cloudPull();
+  if (ok) render();
+  startCloudPolling();
+
+  // Push when user closes tab so latest changes are saved
+  window.addEventListener('beforeunload', () => {
+    if (pushTimer) { clearTimeout(pushTimer); cloudPush(); }
+  });
+  // Re-pull when tab becomes visible again
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) cloudPull().then(ok => { if (ok) render(); });
+  });
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
